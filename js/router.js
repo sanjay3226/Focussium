@@ -11,6 +11,7 @@ const Nav = {
         const pageEl = document.querySelector(`.page[data-page="${page}"]`);
         if (pageEl) {
             pageEl.classList.add('active');
+            pageEl.scrollTop = 0;
             // v3.0: Focus management — move focus to page heading for accessibility
             const heading = pageEl.querySelector('h1, h2, [tabindex="-1"]');
             if (heading) {
@@ -53,10 +54,8 @@ const Nav = {
     /** Updates nav item badges with pending counts */
     updateBadges() {
         const pendingTasks = Tasks.getVisibleToday().filter(t => !t.completed).length;
-        const pendingDumps = State.data.dumps.length;
 
         this._setBadge('navIconTasks', pendingTasks);
-        this._setBadge('navIconDump', pendingDumps);
     },
 
     _setBadge(parentId, count) {
@@ -66,8 +65,10 @@ const Nav = {
         if (count > 0) {
             if (!badge) {
                 badge = document.createElement('span');
-                badge.className = 'nav-badge';
+                badge.className = 'nav-badge show';
                 parent.appendChild(badge);
+            } else {
+                badge.classList.add('show');
             }
             badge.textContent = count > 99 ? '99+' : count;
         } else if (badge) {

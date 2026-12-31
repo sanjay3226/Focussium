@@ -107,6 +107,7 @@ const AI_INSIGHTS_COLLECTION = [
 const Quotes = {
     _currentIndex: -1,
     _isInsight: false,
+    _cycleTimer: null,
 
     /** Deterministic daily quote based on day of year */
     getTodayQuote() {
@@ -151,7 +152,8 @@ const Quotes = {
         text.classList.add('quote-fade-out');
         author.classList.add('quote-fade-out');
 
-        setTimeout(() => {
+        if (this._cycleTimer) clearTimeout(this._cycleTimer);
+        this._cycleTimer = setTimeout(() => {
             this._isInsight = !this._isInsight;
 
             let item;

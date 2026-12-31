@@ -1,16 +1,18 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — CONFIG, ACCENTS & RANKS
+   FOCUSSIUM 4.3 — CONFIG, ACCENTS & RANKS
    Single source of truth for all app constants
 ═══════════════════════════════════════════════════════════ */
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '4.3.0';
 const SCHEMA_VERSION = 3;
-const CACHE_NAME = `focussium-${new Date().toISOString().split('T')[0]}.v300`;
+const CACHE_NAME = 'focussium-2026.12.31.v430';
 
 /* ─────────────────────────────────────────────────────────
    CONFIGURATION
 ───────────────────────────────────────────────────────── */
 const CONFIG = {
+    APP_VERSION,
+    SCHEMA_VERSION,
     CLOCK_INTERVAL: 1000,
     SAVE_DEBOUNCE: 1200,
     TOAST_DURATION: 2600,
@@ -19,7 +21,7 @@ const CONFIG = {
     // XP System: 25min session = 50 XP, task = 5 XP, habits day = 25 XP
     XP_PER_FOCUS_MINUTE: 2,
     XP_PER_TASK: 5,
-    XP_PER_HABIT_DAY: 25, // NEW v3.0: Bonus for completing all daily habits
+    XP_PER_HABIT_DAY: 25, // Bonus for completing all daily habits
     // XP_DIVISOR: Level N at 800*(N-1)^2 total XP
     // Level 2: ~16 sessions | Level 5: ~256 | Level 10: ~1296
     XP_LEVEL_DIVISOR: 800,
@@ -56,7 +58,7 @@ const ACCENTS = [
 ];
 
 /* ─────────────────────────────────────────────────────────
-   DEFAULT DAILY HABITS (v3.0 NEW)
+   DEFAULT DAILY HABITS
 ───────────────────────────────────────────────────────── */
 const DEFAULT_HABITS = [
     { id: 'workout',  label: 'Workout',       icon: 'workout',  enabled: true  },

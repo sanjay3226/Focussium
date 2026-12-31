@@ -3,7 +3,7 @@
    Network-first, auto-updates, v3.0 cache manifest
 ═══════════════════════════════════════════════════════════ */
 
-const APP_VERSION = '2026.12.31.v420';
+const APP_VERSION = '2026.12.31.v430';
 const CACHE_NAME  = `focussium-${APP_VERSION}`;
 
 const ASSETS = [

@@ -28,6 +28,8 @@ const Habits = {
         const container = document.getElementById('habitsContainer');
         if (!container) return;
 
+        const scroller = opts.silent ? (document.querySelector('.page.active') || document.querySelector('.content')) : null;
+        const savedScroll = scroller ? scroller.scrollTop : null;
         const animate    = !opts.silent;
         const today      = Utils.today();
         const config     = this._getConfig();
@@ -129,6 +131,7 @@ const Habits = {
                 }).join('')}
             </div>
         </div>`;
+        if (scroller && savedScroll !== null) scroller.scrollTop = savedScroll;
     },
 
     /* ─── TOGGLE HABIT COMPLETION ─── */

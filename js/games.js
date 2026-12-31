@@ -222,6 +222,7 @@ const Games = {
         ],
 
         init(container) {
+            this.destroy();
             this.cyclesCompleted = 0;
             this.phase  = 'idle';
             this.active = false;
@@ -265,6 +266,8 @@ const Games = {
         },
 
         start() {
+            clearTimeout(this.timerId);
+            cancelAnimationFrame(this.animFrameId);
             this.active   = true;
             this.phaseIdx = 0;
             const btn = document.getElementById('breatheBtn');
@@ -369,8 +372,10 @@ const Games = {
         ],
         streak:     0,
         currentIdx: 0,
+        _timerIds:  [],
 
         init(container) {
+            this.destroy();
             this.streak     = 0;
             this.currentIdx = Math.floor(Math.random() * this.cards.length);
             this.renderCard(container);
@@ -426,12 +431,13 @@ const Games = {
             if (cardInner) cardInner.classList.add('flipped');
             this.streak++;
             Games.awardSparks(3, 'Focus Challenge');
-            setTimeout(() => {
+            const tid = setTimeout(() => {
                 if (cardInner) cardInner.classList.remove('flipped');
                 this.next();
                 const streakLbl = document.getElementById('cardStreakLbl');
                 if (streakLbl) streakLbl.textContent = `Completed: ${this.streak}`;
             }, 950);
+            this._timerIds.push(tid);
         },
 
         next() {
@@ -445,16 +451,20 @@ const Games = {
             if (textEl) {
                 textEl.style.opacity = '0';
                 textEl.style.transform = 'translateY(8px)';
-                setTimeout(() => {
+                const tid = setTimeout(() => {
                     textEl.textContent = this.cards[this.currentIdx];
-                    if (badgeEl) badgeEl.childNodes[badgeEl.childNodes.length - 1].textContent = this.categories[this.currentIdx] || 'Mindful Prompt';
+                    if (badgeEl && badgeEl.lastChild) badgeEl.lastChild.textContent = this.categories[this.currentIdx] || 'Mindful Prompt';
                     textEl.style.opacity   = '1';
                     textEl.style.transform = 'translateY(0)';
                 }, 180);
+                this._timerIds.push(tid);
             }
         },
 
-        destroy() {}
+        destroy() {
+            this._timerIds.forEach(clearTimeout);
+            this._timerIds = [];
+        }
     },
 
     /* ═══════════════════════════════════════════════════════════
@@ -469,6 +479,7 @@ const Games = {
         gameState:        'ready',
 
         init(container) {
+            this.destroy();
             this.round     = 0;
             this.scores    = [];
             this.gameState = 'ready';
@@ -535,9 +546,9 @@ const Games = {
             if (msg) msg.innerHTML = '';
 
             const rect = board.getBoundingClientRect();
-            const pad  = 45;
-            const x    = pad + Math.random() * (rect.width  - pad * 2);
-            const y    = pad + Math.random() * (rect.height - pad * 2);
+            const pad  = Math.min(45, rect.width / 4, rect.height / 4);
+            const x    = pad + Math.random() * Math.max(0, rect.width  - pad * 2);
+            const y    = pad + Math.random() * Math.max(0, rect.height - pad * 2);
             dot.style.left = `${x}px`;
             dot.style.top  = `${y}px`;
             dot.classList.add('visible');
@@ -645,6 +656,7 @@ const Games = {
         brushSize:     3,
 
         init(container) {
+            this.destroy();
             this.minutesElapsed = 0;
             this.startTime      = Date.now();
             this.brushSize      = 3;
@@ -808,6 +820,7 @@ const Games = {
         icons:          ['ocean','fire','seedling','star','moon','gem','flower','target','zap'],
 
         init(container) {
+            this.destroy();
             this.sequence    = [];
             this.playerInput = [];
             this.level       = 0;
@@ -951,7 +964,8 @@ const Games = {
 
                     this.isInputting = false;
                     this.lockCells(true);
-                    setTimeout(() => this.nextLevel(), 900);
+                    const nextId = setTimeout(() => this.nextLevel(), 900);
+                    this.timerIds.push(nextId);
                 }
             } else {
                 // Wrong tap — game over
@@ -1017,6 +1031,10 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && Games.currentGame) {
+        Games.exitGame();
+        return;
+    }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const card = e.target.closest('.game-card[data-action="launch-game"]');
     if (!card || e.target.closest('button')) return;

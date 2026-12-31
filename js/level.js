@@ -5,18 +5,20 @@
 
 const Level = {
     getXP() {
-        const totalFocus     = State.data.totalFocusMinutes || 0;
-        const totalTasks     = State.data.totalTasksCompleted || 0;
-        const totalHabitDays = State.data.totalHabitDaysCompleted || 0;
-        return (totalFocus * CONFIG.XP_PER_FOCUS_MINUTE)
-             + (totalTasks * CONFIG.XP_PER_TASK)
-             + (totalHabitDays * CONFIG.XP_PER_HABIT_DAY);
+        const totalFocus     = Math.max(0, Number(State.data?.totalFocusMinutes) || 0);
+        const totalTasks     = Math.max(0, Number(State.data?.totalTasksCompleted) || 0);
+        const totalHabitDays = Math.max(0, Number(State.data?.totalHabitDaysCompleted) || 0);
+        const pm = Number(CONFIG?.XP_PER_FOCUS_MINUTE) || 2;
+        const pt = Number(CONFIG?.XP_PER_TASK) || 5;
+        const ph = Number(CONFIG?.XP_PER_HABIT_DAY) || 25;
+        return (totalFocus * pm) + (totalTasks * pt) + (totalHabitDays * ph);
     },
 
     // Level N requires XP_LEVEL_DIVISOR * (N - 1)^2 total XP
     getCurrentLevel() {
         const xp = this.getXP();
-        return Math.max(1, Math.floor(Math.sqrt(Math.max(xp, 0) / CONFIG.XP_LEVEL_DIVISOR)) + 1);
+        const div = Number(CONFIG?.XP_LEVEL_DIVISOR) || 800;
+        return Math.max(1, Math.floor(Math.sqrt(Math.max(xp, 0) / div)) + 1);
     },
 
     calc() {

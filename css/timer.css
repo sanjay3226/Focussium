@@ -7,6 +7,7 @@
 .page[data-page="focus"] {
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
     display: flex;
     flex-direction: column;
     padding: var(--sp-3) var(--sp-5) max(100px, calc(88px + env(safe-area-inset-bottom)));
@@ -72,6 +73,7 @@
     position: relative;
     z-index: 1;
     flex: 1;
+    min-height: 36px;
     padding: 7px 12px;
     border-radius: var(--radius-xs);
     font-family: var(--font-sans);
@@ -81,9 +83,14 @@
     background: transparent;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: color var(--dur-fast) var(--ease-out), transform 180ms var(--spring-bouncy);
+    transition: color var(--dur-fast) var(--ease-out), transform 180ms var(--spring-bouncy), opacity var(--dur-fast) var(--ease-out);
     letter-spacing: 0.005em;
     -webkit-tap-highlight-color: transparent;
+}
+
+.pomo-mode-tab[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: default;
 }
 
 .pomo-mode-tab:hover {
@@ -115,8 +122,8 @@
 .pomo-intention-input {
     width: 100%;
     max-width: 260px;
-    height: 30px;
-    padding: 4px var(--sp-2);
+    height: 36px;
+    padding: 6px var(--sp-2);
     background: transparent;
     border: none;
     border-bottom: 1px solid var(--bd);
@@ -384,7 +391,8 @@
 .pomo-notify-btn {
     display: inline-flex;
     align-items: center;
-    padding: 5px 10px;
+    min-height: 36px;
+    padding: 6px 12px;
     border-radius: var(--radius-pill);
     background: transparent;
     border: 1px solid transparent;
@@ -414,6 +422,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
+    min-height: 36px;
     padding: 6px 14px;
     border-radius: var(--radius-pill);
     background: transparent;
@@ -477,8 +486,8 @@
 }
 
 .ambient-icon-btn {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 36px;
     border-radius: var(--radius-xs);
     display: flex;
     align-items: center;
@@ -581,26 +590,26 @@
         padding-right: var(--sp-4);
     }
     .pomo-container {
-        gap: 12px;
+        gap: 10px;
     }
     .pomo-timer {
-        width: 192px;
-        height: 192px;
+        width: 184px;
+        height: 184px;
     }
     .pomo-time {
-        font-size: 3rem;
+        font-size: 2.85rem;
     }
     .ambient-compact-row {
-        gap: var(--sp-2);
-        padding: 6px 10px;
+        gap: 6px;
+        padding: 6px 8px;
         flex-wrap: nowrap;
     }
     .ambient-icon-btn {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 36px;
     }
     .ambient-slider-container {
-        min-width: 64px;
+        min-width: 60px;
     }
 }
 

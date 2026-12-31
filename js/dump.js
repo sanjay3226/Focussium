@@ -34,6 +34,8 @@ const Dump = {
         const container = document.getElementById('dumpsContainer');
         if (!container) return;
 
+        const scroller = opts.silent ? (document.querySelector('.page.active') || document.querySelector('.content')) : null;
+        const savedScroll = scroller ? scroller.scrollTop : null;
         const animate = !opts.silent;
         this.updateMoodUI();
 
@@ -78,6 +80,7 @@ const Dump = {
         }).join('');
 
         container.innerHTML = `<div class="dump-list-frame">${listHTML}</div>`;
+        if (scroller && savedScroll !== null) scroller.scrollTop = savedScroll;
     },
 
     updateMoodUI() {

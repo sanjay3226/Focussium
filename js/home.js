@@ -87,9 +87,10 @@ const Home = {
     renderWeekSnapshot() {
         const w     = Utils.weekData(0);
         const prevW = Utils.weekData(-1);
+        if (!w?.days?.length) return;
         const score     = (typeof Report !== 'undefined' && Report.getScore) ? Report.getScore(w) : 0;
         const prevScore = (typeof Report !== 'undefined' && Report.getScore) ? Report.getScore(prevW) : 0;
-        const diff = score - prevScore;
+        const diff = Number.isFinite(score - prevScore) ? (score - prevScore) : 0;
 
         const scoreEl = document.getElementById('homeWeekScore');
         if (scoreEl) scoreEl.textContent = String(score);
@@ -106,16 +107,18 @@ const Home = {
         }
 
         // Flat hairline cubic curve (Linear/Stripe editorial style — zero glow)
-        const values = w.days.map(d => d.tasks + Math.round(d.focus / 25));
+        const values = w.days.map(d => (Number(d.tasks) || 0) + Math.round((Number(d.focus) || 0) / 25));
         const max = Math.max(...values, 1);
         const W = 320, H = 64, padX = 12, padY = 10;
         const chartW = W - padX * 2;
         const chartH = H - padY * 2;
 
+        // Flat hairline cubic curve (Linear/Stripe editorial style — zero glow)
         const points = values.map((v, i) => ({
-            x: padX + (i / 6) * chartW,
+            x: padX + (values.length > 1 ? (i / (values.length - 1)) : 0.5) * chartW,
             y: padY + chartH - (v / max) * chartH
         }));
+        if (!points.length) return;
 
         let curveD = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
         for (let i = 0; i < points.length - 1; i++) {

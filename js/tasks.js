@@ -6,6 +6,26 @@
 const Tasks = {
     _delegated: false,
     _skipAnim: false,
+    _confirmDeleteList: null,
+    _confirmListTimer: null,
+
+    _getLists() {
+        if (!Array.isArray(State.data.lists) || !State.data.lists.length) {
+            State.data.lists = ['My Tasks'];
+        }
+        return State.data.lists;
+    },
+
+    _captureScroll() {
+        const scroller = document.querySelector('.page.active') || document.querySelector('.content');
+        return scroller ? { el: scroller, top: scroller.scrollTop } : { el: null, top: window.scrollY };
+    },
+
+    _restoreScroll(snap) {
+        if (!snap) return;
+        if (snap.el) snap.el.scrollTop = snap.top;
+        else window.scrollTo(0, snap.top);
+    },
 
     getVisibleToday() {
         const today = Utils.today();
@@ -267,8 +287,10 @@ const Tasks = {
     render(opts = {}) {
         const shouldAnimate = !opts.silent && !this._skipAnim;
         this._skipAnim = false;
+        const scrollSnap = opts.silent ? this._captureScroll() : null;
         const todayTasks = this.getVisibleToday();
-        const listsWithTasks = State.data.lists.filter(l => todayTasks.some(t => t.list === l));
+        const lists = this._getLists();
+        const listsWithTasks = lists.filter(l => todayTasks.some(t => t.list === l));
         const tabs = ['All', ...listsWithTasks];
 
         if (!tabs.includes(State.data.currentList)) State.data.currentList = 'All';
@@ -280,10 +302,18 @@ const Tasks = {
                     ? todayTasks.filter(t => !t.completed).length
                     : todayTasks.filter(t => t.list === list && !t.completed).length;
 
+                const isActive = list === State.data.currentList;
+                const canDelete = isActive && list !== 'All' && lists.length > 1;
+                const isConfirming = canDelete && this._confirmDeleteList === list;
+                const deleteBtn = canDelete
+                    ? `<span class="tab-delete-btn ${isConfirming ? 'confirming' : ''}" data-action="delete-list" data-list="${Utils.escape(list)}" role="button" tabindex="0" title="${isConfirming ? 'Click again to delete list' : 'Delete list'}" aria-label="Delete list ${Utils.escape(list)}">${isConfirming ? 'Delete?' : '×'}</span>`
+                    : '';
+
                 return `
-                <button type="button" class="tab ${list === State.data.currentList ? 'active' : ''}" data-action="set-list" data-list="${Utils.escape(list)}">
-                    <span>${Utils.escape(list)}</span>
+                <button type="button" class="tab ${isActive ? 'active' : ''}" data-action="set-list" data-list="${Utils.escape(list)}">
+                    <span class="tab-label">${Utils.escape(list)}</span>
                     ${count ? `<span class="tab-count">${count}</span>` : ''}
+                    ${deleteBtn}
                 </button>`;
             }).join('');
         }
@@ -370,6 +400,7 @@ const Tasks = {
 
         container.innerHTML = quickAddHTML + openHTML + doneHTML + hintHTML;
         this._attachDragEvents(container);
+        if (scrollSnap) this._restoreScroll(scrollSnap);
     },
 
     _attachDragEvents(container) {
@@ -401,15 +432,60 @@ const Tasks = {
     createList() {
         const input = document.getElementById('newListInput');
         const name = input?.value.trim();
-        if (!name || State.data.lists.includes(name)) return;
+        if (!name) {
+            input?.focus();
+            return;
+        }
+        const lists = this._getLists();
+        const lower = name.toLowerCase();
+        if (lower === 'all') {
+            Toast.show('"All" is reserved');
+            return;
+        }
+        if (lists.some(l => l.toLowerCase() === lower)) {
+            Toast.show('List already exists');
+            return;
+        }
 
-        State.data.lists.push(name);
+        lists.push(name);
         State.data.currentList = name;
         if (input) input.value = '';
         Storage.save();
-        this.render();
+        this.render({ silent: true });
         Sound.success();
         Toast.show('List created');
+    },
+
+    deleteList(name) {
+        const lists = this._getLists();
+        if (!name || name === 'All' || lists.length <= 1 || !lists.includes(name)) return;
+
+        if (this._confirmDeleteList !== name) {
+            this._confirmDeleteList = name;
+            clearTimeout(this._confirmListTimer);
+            this._confirmListTimer = setTimeout(() => {
+                this._confirmDeleteList = null;
+                this.render({ silent: true });
+            }, 3500);
+            this.render({ silent: true });
+            return;
+        }
+
+        clearTimeout(this._confirmListTimer);
+        this._confirmDeleteList = null;
+        const remaining = lists.filter(l => l !== name);
+        const fallback = remaining[0] || 'My Tasks';
+        State.data.lists = remaining;
+        // Reassign tasks safely so nothing is orphaned or lost
+        (State.data.tasks || []).forEach(t => {
+            if (t.list === name) t.list = fallback;
+        });
+        State.data.currentList = 'All';
+        Storage.save();
+        this.render({ silent: true });
+        if (typeof Home !== 'undefined') Home.render({ silent: true });
+        Sound.delete();
+        Toast.show(`List deleted · tasks moved to ${fallback}`);
     },
 
     openAddModal() {
@@ -673,15 +749,42 @@ const Tasks = {
         }
     },
 
+    _daysBetween(dateStrA, dateStrB) {
+        if (!dateStrA || !dateStrB) return 0;
+        const [y1, m1, d1] = dateStrA.split('-').map(Number);
+        const [y2, m2, d2] = dateStrB.split('-').map(Number);
+        const a = new Date(y1, m1 - 1, d1, 12, 0, 0);
+        const b = new Date(y2, m2 - 1, d2, 12, 0, 0);
+        return Math.round((b - a) / 86400000);
+    },
+
+    _shouldSummonRepeat(repeat, doneDate, today) {
+        const diff = this._daysBetween(doneDate, today);
+        if (diff <= 0) return false;
+        if (repeat === 'daily') return true;
+        if (repeat === '2days') return diff >= 2;
+        if (repeat === 'weekly') return diff >= 7;
+        if (repeat === 'weekdays') {
+            const [y, m, d] = today.split('-').map(Number);
+            const dow = new Date(y, m - 1, d, 12, 0, 0).getDay();
+            return dow !== 0 && dow !== 6;
+        }
+        if (repeat?.startsWith('custom:')) {
+            const interval = Math.max(1, parseInt(repeat.split(':')[1], 10) || 1);
+            return diff >= interval;
+        }
+        return true;
+    },
+
     summonRepeats() {
         const today = Utils.today();
 
-        State.data.tasks
+        (State.data.tasks || [])
             .filter(t => t.repeat && t.repeat !== 'none' && !t.repeatGroupId)
             .forEach(t => { t.repeatGroupId = Utils.generateId('rg'); });
 
         const allGroupIds = [...new Set(
-            State.data.tasks
+            (State.data.tasks || [])
                 .filter(t => t.repeat && t.repeat !== 'none' && t.repeatGroupId)
                 .map(t => t.repeatGroupId)
         )];
@@ -704,7 +807,7 @@ const Tasks = {
                     const last = completed[0];
                     const doneDate = Utils.formatDate(new Date(last.completedAt));
 
-                    if (doneDate < today && !State.data.tasks.some(t =>
+                    if (this._shouldSummonRepeat(last.repeat, doneDate, today) && !State.data.tasks.some(t =>
                         t.repeatGroupId === gid && t.date === today && !t.completed
                     )) {
                         State.data.tasks.unshift({
@@ -749,7 +852,12 @@ const Tasks = {
                     Tasks.toggleSubtask(el.dataset.taskId, parseInt(el.dataset.subIdx, 10));
                     break;
                 case 'set-list':
+                    if (e.target.closest('[data-action="delete-list"]')) return;
                     Tasks.setList(el.dataset.list);
+                    break;
+                case 'delete-list':
+                    e.stopPropagation();
+                    Tasks.deleteList(el.dataset.list);
                     break;
                 case 'set-filter':
                     Tasks.setFilter(el.dataset.filter);

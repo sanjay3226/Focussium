@@ -19,6 +19,7 @@ const Pomo = {
     ],
     currentInsightIndex: 0,
     _shortcutsBound: false,
+    _visibilityBound: false,
     _insightTimer: null,
     _baseTitle: '',
 
@@ -26,13 +27,13 @@ const Pomo = {
         if (!this._baseTitle) this._baseTitle = document.title || 'Focussium';
 
         const settings = State.data?.settings || {};
-        const focusDur = Number(settings.focusDur) || 25;
+        const focusDur = Math.max(1, Number(settings.focusDur) || 25);
 
         State.pomo.mode = State.pomo.mode || 'focus';
         const durations = {
             focus: focusDur,
-            break: Number(settings.breakDur) || 5,
-            long:  Number(settings.longDur)  || 15
+            break: Math.max(1, Number(settings.breakDur) || 5),
+            long:  Math.max(1, Number(settings.longDur)  || 15)
         };
 
         if (!State.pomo.running) {
@@ -57,6 +58,17 @@ const Pomo = {
         this.cycleInsight(true);
         this.initAmbientUI();
         this.bindShortcuts();
+        this.bindVisibilitySync();
+    },
+
+    bindVisibilitySync() {
+        if (this._visibilityBound) return;
+        this._visibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && State.pomo.running) {
+                this._syncTick();
+            }
+        });
     },
 
     initModeIndicator() {
@@ -265,21 +277,27 @@ const Pomo = {
     },
 
     setMode(mode) {
-        if (State.pomo.running) return;
+        if (State.pomo.running) {
+            if (mode !== State.pomo.mode && typeof Toast !== 'undefined') {
+                Toast.show('Pause timer to switch mode');
+            }
+            return;
+        }
 
         State.pomo.mode = mode;
         document.querySelectorAll('.pomo-mode-tab').forEach(tab => {
             const active = tab.dataset.mode === mode;
             tab.classList.toggle('active', active);
             tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+            tab.setAttribute('aria-disabled', 'false');
         });
         this.updateModeIndicator(mode);
 
         const settings = State.data?.settings || {};
         const durations = {
-            focus: Number(settings.focusDur) || 25,
-            break: Number(settings.breakDur) || 5,
-            long:  Number(settings.longDur)  || 15
+            focus: Math.max(1, Number(settings.focusDur) || 25),
+            break: Math.max(1, Number(settings.breakDur) || 5),
+            long:  Math.max(1, Number(settings.longDur)  || 15)
         };
 
         const dur = durations[mode] || durations.focus;
@@ -354,31 +372,34 @@ const Pomo = {
 
             this.cycleInsight(true);
 
-            let lastMinuteMark = Math.floor(State.pomo.left / 60);
-            State.pomo.interval = setInterval(() => {
-                // Drift-compensated timestamp delta: immune to CPU throttle and tab/system sleep
-                const elapsed = Math.floor((Date.now() - State.pomo.startTime) / 1000);
-                State.pomo.left = Math.max(0, State.pomo.startLeft - elapsed);
-                this.updateDisplay();
-                this.updateDocTitle(true);
+            this._lastMinuteMark = Math.floor(State.pomo.left / 60);
+            State.pomo.interval = setInterval(() => this._syncTick(), 250);
+        }
+    },
 
-                const curMinute = Math.floor(State.pomo.left / 60);
-                if (State.pomo.mode === 'focus' && curMinute < lastMinuteMark && State.pomo.left > 0) {
-                    lastMinuteMark = curMinute;
-                    if (curMinute % 5 === 0) this.cycleInsight();
-                }
+    _syncTick() {
+        if (!State.pomo.running) return;
+        // Drift-compensated timestamp delta: immune to CPU throttle and tab/system sleep
+        const elapsed = Math.floor((Date.now() - State.pomo.startTime) / 1000);
+        State.pomo.left = Math.max(0, State.pomo.startLeft - elapsed);
+        this.updateDisplay();
+        this.updateDocTitle(true);
 
-                if (State.pomo.left <= 0) {
-                    clearInterval(State.pomo.interval);
-                    State.pomo.interval = null;
-                    State.pomo.running = false;
-                    this.updatePlayButton(false);
-                    this.updateRunningState(false);
-                    this.updateDocTitle(false);
-                    if (typeof Sound !== 'undefined') Sound.stopAmbient();
-                    this.done();
-                }
-            }, 250);
+        const curMinute = Math.floor(State.pomo.left / 60);
+        if (State.pomo.mode === 'focus' && curMinute < (this._lastMinuteMark ?? curMinute) && State.pomo.left > 0) {
+            this._lastMinuteMark = curMinute;
+            if (curMinute % 5 === 0) this.cycleInsight();
+        }
+
+        if (State.pomo.left <= 0) {
+            clearInterval(State.pomo.interval);
+            State.pomo.interval = null;
+            State.pomo.running = false;
+            this.updatePlayButton(false);
+            this.updateRunningState(false);
+            this.updateDocTitle(false);
+            if (typeof Sound !== 'undefined') Sound.stopAmbient();
+            this.done();
         }
     },
 
@@ -420,6 +441,10 @@ const Pomo = {
         const ring  = document.getElementById('pomoRingCircle');
         if (timer) timer.classList.toggle('running', running);
         if (ring)  ring.classList.toggle('running', running);
+        document.querySelectorAll('.pomo-mode-tab').forEach(tab => {
+            const isActive = tab.dataset.mode === State.pomo.mode;
+            tab.setAttribute('aria-disabled', running && !isActive ? 'true' : 'false');
+        });
     },
 
     reset() {
@@ -443,8 +468,18 @@ const Pomo = {
         this.updatePlayButton(false);
         this.updateRunningState(false);
         this.updateDocTitle(false);
-        if (typeof Sound !== 'undefined') Sound.stopAmbient();
-        this.done();
+        if (typeof Sound !== 'undefined') {
+            Sound.stopAmbient();
+            Sound.click();
+        }
+        // Advance cleanly without fabricating uncompleted focus minutes/XP
+        if (State.pomo.mode === 'focus') {
+            this.setMode('break');
+            if (typeof Toast !== 'undefined') Toast.show('Skipped to Short Break');
+        } else {
+            this.setMode('focus');
+            if (typeof Toast !== 'undefined') Toast.show('Skipped to Focus');
+        }
     },
 
     done() {

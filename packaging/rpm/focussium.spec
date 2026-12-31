@@ -1,5 +1,5 @@
 Name:           focussium
-Version:        4.2.0
+Version:        4.3.0
 Release:        1%{?dist}
 Summary:        A quiet workspace for deep work, tasks, and habits
 License:        MIT
@@ -46,5 +46,8 @@ install -m 0644 %{_sourcedir}/app/icon-512.png %{buildroot}%{_datadir}/icons/hic
 %{_datadir}/icons/hicolor/512x512/apps/focussium.png
 
 %changelog
+* Thu Dec 31 2026 sanxd <meowstudy9999@gmail.com> - 4.3.0-1
+- Sync RPM spec with Focussium v4.3.0 release and cross-platform desktop builds
+
 * Thu Dec 31 2026 sanxd <meowstudy9999@gmail.com> - 4.0.0-1
 - Initial Linux noarch package for Focussium v4.0 editorial redesign

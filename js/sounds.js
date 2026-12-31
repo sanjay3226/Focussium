@@ -24,12 +24,23 @@ const Sound = (() => {
     const failedSources = new Set();
     let activeAmbientType = 'none';
     let currentActiveElements = [];
+    let fadingOutElements = [];
     let currentMasterVol = 0.4;
     let fadeOutTimer = null;
     let fadeInTimer = null;
 
     function clampVol(v) {
         return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+    }
+
+    function hardStopElements(elements) {
+        elements.forEach(({ audio }) => {
+            try {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.volume = 0;
+            } catch (e) {}
+        });
     }
 
     function clearTimers() {
@@ -67,9 +78,17 @@ const Sound = (() => {
     }
 
     function fadeOutElements(elements, fadeMs = 360) {
+        // Immediately stop any prior in-flight fade-out so tracks can never leak on rapid switching
         if (fadeOutTimer) { clearInterval(fadeOutTimer); fadeOutTimer = null; }
+        if (fadingOutElements.length) {
+            const incomingSet = new Set(elements.map(e => e.audio));
+            const stale = fadingOutElements.filter(e => !incomingSet.has(e.audio));
+            hardStopElements(stale);
+            fadingOutElements = [];
+        }
         if (!elements.length) return;
 
+        fadingOutElements = elements;
         const snapshots = elements.map(entry => ({
             audio: entry.audio,
             startVol: (() => {
@@ -91,12 +110,8 @@ const Sound = (() => {
             if (step >= steps) {
                 clearInterval(fadeOutTimer);
                 fadeOutTimer = null;
-                snapshots.forEach(({ audio }) => {
-                    try {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    } catch (e) {}
-                });
+                fadingOutElements = [];
+                hardStopElements(snapshots);
             }
         }, stepMs);
     }
@@ -235,7 +250,8 @@ const Sound = (() => {
 
                 currentMasterVol = clampVol(vol);
 
-                if (activeAmbientType === type && currentActiveElements.length > 0) {
+                const allPlaying = currentActiveElements.length > 0 && currentActiveElements.every(({ audio }) => !audio.paused);
+                if (activeAmbientType === type && allPlaying) {
                     this.setAmbientVolume(currentMasterVol);
                     return;
                 }

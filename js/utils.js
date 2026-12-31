@@ -1,29 +1,37 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — UTILS MODULE
+   FOCUSSIUM 4.3 — UTILS MODULE
    Pure utility functions + centralized error logging
 ═══════════════════════════════════════════════════════════ */
 
 /* ─────────────────────────────────────────────────────────
-   CENTRALIZED ERROR LOGGER (v3.0 UPGRADED)
+   CENTRALIZED ERROR LOGGER
 ───────────────────────────────────────────────────────── */
 const ErrorLog = {
     entries: [],
     maxEntries: 50,
 
     log(context, error, severity = 'warn') {
+        const safeContext = context == null ? 'unknown' : String(context);
+        let message = '';
+        if (error && typeof error === 'object' && typeof error.message === 'string') {
+            message = error.message;
+        } else if (error != null) {
+            message = String(error);
+        }
+
         const entry = {
             ts: new Date().toISOString(),
-            context,
-            message: error?.message || String(error),
+            context: safeContext,
+            message,
             severity
         };
         this.entries.unshift(entry);
         if (this.entries.length > this.maxEntries) this.entries.pop();
 
         if (severity === 'error') {
-            console.error(`[Focussium 3.0] ${context}:`, error);
+            console.error(`[Focussium] ${safeContext}:`, error);
         } else {
-            console.warn(`[Focussium 3.0] ${context}:`, error);
+            console.warn(`[Focussium] ${safeContext}:`, error);
         }
     }
 };
@@ -37,10 +45,38 @@ function handleError(context, error) {
    UTILITIES
 ───────────────────────────────────────────────────────── */
 const Utils = {
-    /** Format Date object or timestamp to YYYY-MM-DD in LOCAL time (immune to UTC shift) */
+    /** Format Date object, timestamp, or date string to YYYY-MM-DD in LOCAL time (immune to UTC shift) */
     formatDate(d = new Date()) {
+        if (d === null || d === '' || typeof d === 'boolean') return '';
+
+        // Parse date-only strings (YYYY-MM-DD) strictly in local time to prevent UTC day shift
+        if (typeof d === 'string') {
+            const trimmed = d.trim();
+            if (!trimmed) return '';
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+            if (m) {
+                const year = Number(m[1]);
+                const month = Number(m[2]);
+                const day = Number(m[3]);
+                const check = new Date(year, month - 1, day, 12, 0, 0, 0);
+                if (
+                    Number.isNaN(check.getTime()) ||
+                    check.getFullYear() !== year ||
+                    check.getMonth() !== month - 1 ||
+                    check.getDate() !== day
+                ) {
+                    return '';
+                }
+                return `${m[1]}-${m[2]}-${m[3]}`;
+            }
+            d = trimmed;
+        }
+
+        if (typeof d === 'number' && !Number.isFinite(d)) return '';
+
         const dateObj = (d instanceof Date) ? d : new Date(d);
-        if (isNaN(dateObj.getTime())) return '';
+        if (Number.isNaN(dateObj.getTime())) return '';
+
         const year  = dateObj.getFullYear();
         const month = String(dateObj.getMonth() + 1).padStart(2, '0');
         const day   = String(dateObj.getDate()).padStart(2, '0');
@@ -52,22 +88,28 @@ const Utils = {
     },
 
     isToday(dateStr) {
-        return dateStr === this.today();
+        if (typeof dateStr !== 'string' || !dateStr.trim()) return false;
+        const normalized = this.formatDate(dateStr);
+        return Boolean(normalized) && normalized === this.today();
     },
 
     isOverdue(dateStr) {
-        return dateStr && dateStr < this.today();
+        if (typeof dateStr !== 'string' || !dateStr.trim()) return false;
+        const normalized = this.formatDate(dateStr);
+        return Boolean(normalized) && normalized < this.today();
     },
 
     daysAgo(n) {
+        const offset = Number(n);
+        const safeOffset = Number.isFinite(offset) ? Math.trunc(offset) : 0;
         const d = new Date();
-        d.setHours(12, 0, 0, 0); // Noon anchor prevents any midnight/DST boundary shifts
-        d.setDate(d.getDate() - n);
+        d.setHours(12, 0, 0, 0); // Noon anchor prevents midnight/DST boundary shifts
+        d.setDate(d.getDate() - safeOffset);
         return this.formatDate(d);
     },
 
     escape(str) {
-        if (!str) return '';
+        if (str === null || str === undefined) return '';
         return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -76,50 +118,120 @@ const Utils = {
             .replace(/'/g, '&#39;');
     },
 
+    /** Short alias for escape() */
+    esc(str) {
+        return this.escape(str);
+    },
+
+    /** Convert 24h time string ("HH:MM" or "HH:MM:SS") to 12h display safely */
     formatTime12(time) {
-        if (!time) return '';
-        const [h, m] = time.split(':');
-        const hr = +h;
-        return `${hr % 12 || 12}:${m} ${hr < 12 ? 'AM' : 'PM'}`;
+        if (typeof time !== 'string') return '';
+        const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(time.trim());
+        if (!m) return '';
+        const hr = Number(m[1]);
+        const min = Number(m[2]);
+        if (!Number.isInteger(hr) || !Number.isInteger(min) || hr < 0 || hr > 23 || min < 0 || min > 59) {
+            return '';
+        }
+        return `${hr % 12 || 12}:${String(min).padStart(2, '0')} ${hr < 12 ? 'AM' : 'PM'}`;
+    },
+
+    /** Clamp a numeric value safely within [min, max] */
+    clamp(val, min, max) {
+        const lo = Number.isFinite(Number(min)) ? Number(min) : 0;
+        const hi = Number.isFinite(Number(max)) ? Number(max) : lo;
+        const low = Math.min(lo, hi);
+        const high = Math.max(lo, hi);
+        const num = Number(val);
+        if (!Number.isFinite(num)) return low;
+        return Math.min(high, Math.max(low, num));
+    },
+
+    /** Debounce a function with an optional .cancel() method */
+    debounce(fn, wait = 200) {
+        if (typeof fn !== 'function') {
+            const noop = () => {};
+            noop.cancel = () => {};
+            return noop;
+        }
+        const delay = Math.max(0, Number.isFinite(Number(wait)) ? Number(wait) : 200);
+        let timer = null;
+        const debounced = function(...args) {
+            if (timer !== null) clearTimeout(timer);
+            timer = setTimeout(() => {
+                timer = null;
+                fn.apply(this, args);
+            }, delay);
+        };
+        debounced.cancel = () => {
+            if (timer !== null) {
+                clearTimeout(timer);
+                timer = null;
+            }
+        };
+        return debounced;
     },
 
     clone(obj) {
+        if (obj === null || typeof obj !== 'object') return obj;
+        if (typeof structuredClone === 'function') {
+            try {
+                return structuredClone(obj);
+            } catch (_) {
+                // Fall back to JSON clone for non-cloneable values
+            }
+        }
         return JSON.parse(JSON.stringify(obj));
     },
 
     generateId(prefix = 'id') {
-        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const safePrefix = String(prefix || 'id').replace(/[^a-zA-Z0-9_-]/g, '') || 'id';
+        return `${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     },
 
     /** Returns a priority weight for sorting (lower = higher priority) */
     priorityWeight(p) {
+        const key = typeof p === 'string' ? p.trim().toLowerCase() : 'none';
         const weights = { high: 0, medium: 1, low: 2, none: 3 };
-        return weights[p] ?? 3;
+        return Object.prototype.hasOwnProperty.call(weights, key) ? weights[key] : 3;
     },
 
     /** Sort tasks: overdue first, then respect manual drag-and-drop order */
     sortTasks(tasks) {
+        if (!Array.isArray(tasks)) return [];
         const today = this.today();
+        const master = Array.isArray(State?.data?.tasks) ? State.data.tasks : [];
+        const indexMap = new Map();
+        for (let i = 0; i < master.length; i++) {
+            const item = master[i];
+            if (item && item.id != null && !indexMap.has(item.id)) {
+                indexMap.set(item.id, i);
+            }
+        }
+
         return [...tasks].sort((a, b) => {
-            const aOverdue = a.date && a.date < today && !a.completed ? 1 : 0;
-            const bOverdue = b.date && b.date < today && !b.completed ? 1 : 0;
+            const aDate = (a && typeof a.date === 'string') ? this.formatDate(a.date) : '';
+            const bDate = (b && typeof b.date === 'string') ? this.formatDate(b.date) : '';
+            const aOverdue = aDate && aDate < today && !a?.completed ? 1 : 0;
+            const bOverdue = bDate && bDate < today && !b?.completed ? 1 : 0;
             if (bOverdue !== aOverdue) return bOverdue - aOverdue;
 
-            const aIdx = State.data.tasks.findIndex(t => t.id === a.id);
-            const bIdx = State.data.tasks.findIndex(t => t.id === b.id);
+            const aIdx = (a && indexMap.has(a.id)) ? indexMap.get(a.id) : -1;
+            const bIdx = (b && indexMap.has(b.id)) ? indexMap.get(b.id) : -1;
             if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
 
-            return this.priorityWeight(a.priority) - this.priorityWeight(b.priority);
+            return this.priorityWeight(a?.priority) - this.priorityWeight(b?.priority);
         });
     },
 
     weekDates(offset = 0) {
-        const now = new Date();
-        const day = now.getDay();
-        const monday = new Date(now);
-        // Anchor at 12:00 noon local time so date arithmetic never crosses midnight/DST boundary
+        const numOffset = Number(offset);
+        const safeOffset = Number.isFinite(numOffset) ? Math.trunc(numOffset) : 0;
+        const monday = new Date();
+        // Anchor at 12:00 noon local time BEFORE shifting days so DST/midnight never rolls over
         monday.setHours(12, 0, 0, 0);
-        monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offset * 7);
+        const day = monday.getDay();
+        monday.setDate(monday.getDate() - (day === 0 ? 6 : day - 1) + safeOffset * 7);
 
         return Array.from({ length: 7 }, (_, i) => {
             const d = new Date(monday);
@@ -131,19 +243,24 @@ const Utils = {
     weekData(offset = 0) {
         const dates = this.weekDates(offset);
         const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const tasks = Array.isArray(State?.data?.tasks) ? State.data.tasks : [];
+        const pomo  = Array.isArray(State?.data?.pomo)  ? State.data.pomo  : [];
 
         const days = dates.map((date, i) => ({
             date,
             name: names[i],
-            tasks: State.data.tasks.filter(t =>
+            tasks: tasks.filter(t =>
+                t &&
                 t.completed &&
                 t.completedAt &&
-                this.formatDate(new Date(t.completedAt)) === date
+                this.formatDate(t.completedAt) === date
             ).length,
-            focus: State.data.pomo
-                .filter(p => p.date === date)
-                .reduce((a, p) => a + p.dur, 0),
-            // v3.0 NEW: habits completion data per day
+            focus: pomo
+                .filter(p => p && p.date === date)
+                .reduce((a, p) => {
+                    const dur = Number(p.dur);
+                    return a + (Number.isFinite(dur) && dur > 0 ? dur : 0);
+                }, 0),
             habitsCompleted: this._getHabitsCompletedCount(date)
         }));
 
@@ -161,16 +278,17 @@ const Utils = {
         };
     },
 
-    /** v3.0: Get count of habits completed on a specific date */
+    /** Get count of habits completed on a specific date */
     _getHabitsCompletedCount(date) {
-        const dayHabits = State.data.habits?.[date];
+        const dayHabits = State?.data?.habits?.[date];
         if (!Array.isArray(dayHabits)) return 0;
         return dayHabits.length;
     },
 
-    /** v3.0: Get total enabled habits count */
+    /** Get total enabled habits count */
     getTotalHabitsEnabled() {
-        const config = State.data.habitConfig || DEFAULT_HABITS;
-        return config.filter(h => h.enabled).length;
+        const fallback = (typeof DEFAULT_HABITS !== 'undefined' && Array.isArray(DEFAULT_HABITS)) ? DEFAULT_HABITS : [];
+        const config = Array.isArray(State?.data?.habitConfig) ? State.data.habitConfig : fallback;
+        return config.filter(h => h && h.enabled).length;
     }
 };

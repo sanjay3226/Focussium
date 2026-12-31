@@ -321,12 +321,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: var(--sp-6, 24px) var(--sp-5, 20px);
+    justify-content: flex-start;
+    padding: var(--sp-6, 24px) var(--sp-5, 20px) var(--sp-10, 40px);
     max-width: 520px;
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
+}
+
+.arena-body > * {
+    margin-top: auto;
+    margin-bottom: auto;
 }
 
 /* ── Box Breathing ── */

@@ -4,26 +4,37 @@
 ═══════════════════════════════════════════════════════════ */
 
 const Clock = {
+    _lastClockKey: '',
+    _lastDateKey: '',
+    _lastGreetKey: '',
+
     update() {
         const now = new Date();
         const h = now.getHours();
         const m = String(now.getMinutes()).padStart(2, '0');
         const h12 = h % 12 || 12;
         const period = h < 12 ? 'AM' : 'PM';
+        const clockKey = `${h12}:${m}${period}`;
 
-        const clockEl = document.getElementById('clock');
-        if (clockEl) {
-            clockEl.innerHTML = `${h12}:${m}<span class="clock-period">${period}</span>`;
-            clockEl.setAttribute('aria-label', `${h12}:${m} ${period}`);
+        if (clockKey !== this._lastClockKey) {
+            const clockEl = document.getElementById('clock');
+            if (clockEl) {
+                this._lastClockKey = clockKey;
+                clockEl.innerHTML = `${h12}:${m}<span class="clock-period">${period}</span>`;
+                clockEl.setAttribute('aria-label', `${h12}:${m} ${period}`);
+            }
         }
 
         const days   = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const dateEl = document.getElementById('dateDisplay');
-        if (dateEl) {
-            const calIcon = (typeof Icons !== 'undefined' && Icons.calendar) ? Icons.calendar(12) : '';
-            const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
-            dateEl.innerHTML = `<span class="date-chip-icon">${calIcon}</span><span class="date-chip-text">${dateStr}</span>`;
+        const dateStr = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+        if (dateStr !== this._lastDateKey) {
+            const dateEl = document.getElementById('dateDisplay');
+            if (dateEl) {
+                this._lastDateKey = dateStr;
+                const calIcon = (typeof Icons !== 'undefined' && Icons.calendar) ? Icons.calendar(12) : '';
+                dateEl.innerHTML = `<span class="date-chip-icon">${calIcon}</span><span class="date-chip-text">${dateStr}</span>`;
+            }
         }
 
         let greeting = 'Good morning';
@@ -34,13 +45,22 @@ const Clock = {
         else             greeting = 'Good night';
 
         const name = State.data?.name || State.user?.displayName?.split(' ')[0] || '';
-        const greetEl = document.getElementById('greeting');
-        if (greetEl) greetEl.textContent = name ? `${greeting}, ${name}` : greeting;
+        const greetText = name ? `${greeting}, ${name}` : greeting;
+        if (greetText !== this._lastGreetKey) {
+            const greetEl = document.getElementById('greeting');
+            if (greetEl) {
+                this._lastGreetKey = greetText;
+                greetEl.textContent = greetText;
+            }
+        }
 
         this.checkStreak();
     },
 
     start() {
+        this._lastClockKey = '';
+        this._lastDateKey = '';
+        this._lastGreetKey = '';
         this.update();
         if (State.clockInterval) clearInterval(State.clockInterval);
         const interval = (typeof CONFIG !== 'undefined' && CONFIG.CLOCK_INTERVAL) ? CONFIG.CLOCK_INTERVAL : 1000;
@@ -53,7 +73,7 @@ const Clock = {
         if (State.data.lastVisit !== today) {
             const yesterday = Utils.daysAgo(1);
             if (State.data.lastVisit === yesterday) {
-                State.data.streak = (State.data.streak || 0) + 1;
+                State.data.streak = Math.max(0, Number(State.data.streak) || 0) + 1;
             } else {
                 State.data.streak = 1;
             }

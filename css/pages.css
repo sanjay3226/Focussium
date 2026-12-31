@@ -281,6 +281,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    max-width: 100%;
+    min-width: 0;
     padding: 5px 9px;
     border-radius: var(--radius-xs, 6px);
     background: transparent;
@@ -294,6 +296,12 @@
                 background var(--dur-fast, 120ms) var(--spring-snappy, ease),
                 color var(--dur-fast, 120ms) var(--spring-snappy, ease),
                 transform var(--dur-fast, 120ms) var(--spring-bouncy, ease);
+}
+
+.home-habit-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .home-habit-chip:active {
@@ -473,6 +481,8 @@
 
 .habit-label {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--text-sm, 0.8125rem);
     font-weight: 500;
     color: var(--tx1);
@@ -1089,7 +1099,36 @@
     font-weight: 500;
     color: var(--tx1);
     line-height: 1.4;
+    overflow-wrap: anywhere;
     word-break: break-word;
+}
+
+.tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 120px;
+}
+
+.tab-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--tx3);
+    cursor: pointer;
+    transition: color var(--dur-fast, 120ms) var(--ease-out),
+                background var(--dur-fast, 120ms) var(--ease-out);
+}
+
+.tab-delete-btn:hover,
+.tab-delete-btn.confirming {
+    color: var(--err);
+    background: rgba(var(--errr), 0.14);
 }
 
 .task-title-tail {
@@ -1484,6 +1523,7 @@
     line-height: 1.55;
     margin-bottom: 8px;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     word-break: break-word;
 }
 

@@ -2,7 +2,7 @@
     "name": "Focussium — Deep Focus",
     "short_name": "Focussium",
     "description": "Calm, offline-first focus workspace. Timer, tasks, habits, and quiet weekly review.",
-    "version": "4.2.0",
+    "version": "4.3.0",
     "start_url": "./",
     "display": "standalone",
     "orientation": "portrait-primary",

@@ -62,17 +62,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..600;1,9..144,50..100,400..500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- CSS - modular (tokens first, then reset, then layout) -->
-    <link rel="stylesheet" href="css/tokens.css?v=420">
-    <link rel="stylesheet" href="css/reset.css?v=420">
-    <link rel="stylesheet" href="css/animations.css?v=420">
-    <link rel="stylesheet" href="css/layout.css?v=420">
-    <link rel="stylesheet" href="css/components.css?v=420">
-    <link rel="stylesheet" href="css/pages.css?v=420">
-    <link rel="stylesheet" href="css/modals.css?v=420">
-    <link rel="stylesheet" href="css/timer.css?v=420">
-    <link rel="stylesheet" href="css/charts.css?v=420">
-    <link rel="stylesheet" href="css/games.css?v=420">
-    <link rel="stylesheet" href="css/vibe-revamp.css?v=420">
+    <link rel="stylesheet" href="css/tokens.css?v=430">
+    <link rel="stylesheet" href="css/reset.css?v=430">
+    <link rel="stylesheet" href="css/animations.css?v=430">
+    <link rel="stylesheet" href="css/layout.css?v=430">
+    <link rel="stylesheet" href="css/components.css?v=430">
+    <link rel="stylesheet" href="css/pages.css?v=430">
+    <link rel="stylesheet" href="css/modals.css?v=430">
+    <link rel="stylesheet" href="css/timer.css?v=430">
+    <link rel="stylesheet" href="css/charts.css?v=430">
+    <link rel="stylesheet" href="css/games.css?v=430">
+    <link rel="stylesheet" href="css/vibe-revamp.css?v=430">
 </head>
 
 <body>
@@ -100,6 +100,7 @@
                     <span class="google-btn-icon" id="googleIcon"></span>
                     <span>Continue with Google</span>
                 </button>
+                <button type="button" class="login-offline-btn" id="offlineBtn" data-action="auth-offline">Continue offline (local-only)</button>
             </div>
 
             <div class="login-error" id="loginError"></div>
@@ -965,7 +966,7 @@
             </div>
 
             <div class="account-actions">
-                <button class="account-btn secondary" data-action="account-export">Export Data</button>
+                <button class="account-btn secondary" data-action="report-download">Export Report</button>
                 <button class="account-btn" id="accountSignBtn" data-action="account-sign-out">Sign Out</button>
             </div>
         </div>
@@ -1026,7 +1027,7 @@
                 </div>
             </div>
 
-            <!-- Export Action Buttons Group -->
+            <!-- Export Action Buttons Group (Zero JSON Clutter) -->
             <div class="export-actions-grid">
                 <button class="export-action-btn primary" data-action="export-download-png">
                     <span id="exportIconPng"></span>
@@ -1036,9 +1037,17 @@
                     <span id="exportIconPdf"></span>
                     <span>Download PDF</span>
                 </button>
-                <button class="export-action-btn tertiary" data-action="export-copy-clipboard">
+                <button class="export-action-btn tertiary" data-action="export-copy-markdown">
+                    <span id="exportIconMd"></span>
+                    <span>Copy Markdown</span>
+                </button>
+                <button class="export-action-btn tertiary" data-action="export-download-csv">
+                    <span id="exportIconCsv"></span>
+                    <span>Download CSV</span>
+                </button>
+                <button class="export-action-btn subtle export-span-full" data-action="export-copy-clipboard">
                     <span id="exportIconCopy"></span>
-                    <span>Copy Card</span>
+                    <span>Copy Card Image</span>
                 </button>
             </div>
         </div>
@@ -1086,38 +1095,38 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
 
     <!-- Core utilities (no dependencies) -->
-    <script src="js/icons.js?v=420"></script>
-    <script src="js/sounds.js?v=420"></script>
-    <script src="js/firebase-config.js?v=420"></script>
-    <script src="js/config.js?v=420"></script>
-    <script src="js/state.js?v=420"></script>
-    <script src="js/utils.js?v=420"></script>
-    <script src="js/storage.js?v=420"></script>
-    <script src="js/theme.js?v=420"></script>
-    <script src="js/toast.js?v=420"></script>
+    <script src="js/icons.js?v=430"></script>
+    <script src="js/sounds.js?v=430"></script>
+    <script src="js/firebase-config.js?v=430"></script>
+    <script src="js/config.js?v=430"></script>
+    <script src="js/state.js?v=430"></script>
+    <script src="js/utils.js?v=430"></script>
+    <script src="js/storage.js?v=430"></script>
+    <script src="js/theme.js?v=430"></script>
+    <script src="js/toast.js?v=430"></script>
 
     <!-- Features (depend on core) -->
-    <script src="js/auth.js?v=420"></script>
-    <script src="js/router.js?v=420"></script>
-    <script src="js/clock.js?v=420"></script>
-    <script src="js/confetti.js?v=420"></script>
-    <script src="js/quotes.js?v=420"></script>
-    <script src="js/level.js?v=420"></script>
-    <script src="js/tasks.js?v=420"></script>
-    <script src="js/dump.js?v=420"></script>
-    <script src="js/pomo.js?v=420"></script>
-    <script src="js/habits.js?v=420"></script>
-    <script src="js/home.js?v=420"></script>
-    <script src="js/report.js?v=420"></script>
-    <script src="js/account.js?v=420"></script>
-    <script src="js/settings.js?v=420"></script>
-    <script src="js/onboard.js?v=420"></script>
-    <script src="js/command-glass.js?v=420"></script>
-    <script src="js/games.js?v=420"></script>
-    <script src="js/smooth-scroll.js?v=420"></script>
+    <script src="js/auth.js?v=430"></script>
+    <script src="js/router.js?v=430"></script>
+    <script src="js/clock.js?v=430"></script>
+    <script src="js/confetti.js?v=430"></script>
+    <script src="js/quotes.js?v=430"></script>
+    <script src="js/level.js?v=430"></script>
+    <script src="js/tasks.js?v=430"></script>
+    <script src="js/dump.js?v=430"></script>
+    <script src="js/pomo.js?v=430"></script>
+    <script src="js/habits.js?v=430"></script>
+    <script src="js/home.js?v=430"></script>
+    <script src="js/report.js?v=430"></script>
+    <script src="js/account.js?v=430"></script>
+    <script src="js/settings.js?v=430"></script>
+    <script src="js/onboard.js?v=430"></script>
+    <script src="js/command-glass.js?v=430"></script>
+    <script src="js/games.js?v=430"></script>
+    <script src="js/smooth-scroll.js?v=430"></script>
 
     <!-- Boot (last - all modules must be defined first) -->
-    <script src="js/app.js?v=420"></script>
+    <script src="js/app.js?v=430"></script>
 
     <!-- Global data-action event bus (replaces all inline onclick) -->
     <script>
@@ -1135,6 +1144,7 @@
 
         /* Auth */
         if (action === 'auth-google')  { Auth.signInGoogle(); return; }
+        if (action === 'auth-offline') { Auth.continueOffline(); return; }
         if (action === 'auth-signout') { Auth.signOut(); return; }
 
         /* Account modal */
@@ -1190,6 +1200,8 @@
         if (action === 'export-close')          { Report.closeExportStudio(); return; }
         if (action === 'export-download-png')   { Report.downloadPNG(); return; }
         if (action === 'export-download-pdf')   { Report.downloadPDF(); return; }
+        if (action === 'export-copy-markdown')  { Report.copyMarkdownAudit(); return; }
+        if (action === 'export-download-csv')   { Report.downloadCSV(); return; }
         if (action === 'export-copy-clipboard') { Report.copyImage(); return; }
 
         /* Level */

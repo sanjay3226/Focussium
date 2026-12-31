@@ -16,32 +16,34 @@ const Report = {
 
     /* ─── SCORE ENGINE ─── */
     getScore(w) {
-        const weekTasks    = State.data.tasks.filter(t => !t.date || w.dates.includes(t.date));
+        const tasks        = Array.isArray(State.data?.tasks) ? State.data.tasks : [];
+        const weekTasks    = tasks.filter(t => !t.date || w.dates.includes(t.date));
         const totalW       = weekTasks.length || 1;
-        const completedW   = w.totalTasks;
+        const completedW   = Number(w.totalTasks) || 0;
 
         const taskScore       = Math.min(25, completedW * 2);
-        const focusScore      = Math.min(25, Math.round(w.totalFocus / 12));
-        const activeScore     = Math.min(15, Math.round((w.activeDays / 7) * 15));
+        const focusScore      = Math.min(25, Math.round((Number(w.totalFocus) || 0) / 12));
+        const activeScore     = Math.min(15, Math.round(((Number(w.activeDays) || 0) / 7) * 15));
         const completionScore = Math.min(20, Math.round((completedW / totalW) * 20));
-        const streakBonus     = Math.min(10, Math.floor((State.data.streak || 0) / 2));
-        const overdueOpen     = State.data.tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length;
+        const streakBonus     = Math.min(10, Math.floor((Number(State.data?.streak) || 0) / 2));
+        const overdueOpen     = tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length;
         const overduePenalty  = Math.min(10, overdueOpen * 2);
 
         return Math.max(0, Math.min(100, taskScore + focusScore + activeScore + completionScore + streakBonus - overduePenalty));
     },
 
     getScoreBreakdown(w) {
-        const weekTasks  = State.data.tasks.filter(t => !t.date || w.dates.includes(t.date));
+        const tasks      = Array.isArray(State.data?.tasks) ? State.data.tasks : [];
+        const weekTasks  = tasks.filter(t => !t.date || w.dates.includes(t.date));
         const totalW     = weekTasks.length || 1;
-        const completedW = w.totalTasks;
+        const completedW = Number(w.totalTasks) || 0;
         return {
             tasks:       Math.min(25, completedW * 2),
-            focus:       Math.min(25, Math.round(w.totalFocus / 12)),
-            consistency: Math.min(15, Math.round((w.activeDays / 7) * 15)),
+            focus:       Math.min(25, Math.round((Number(w.totalFocus) || 0) / 12)),
+            consistency: Math.min(15, Math.round(((Number(w.activeDays) || 0) / 7) * 15)),
             completion:  Math.min(20, Math.round((completedW / totalW) * 20)),
-            streak:      Math.min(10, Math.floor((State.data.streak || 0) / 2)),
-            overdue:     Math.min(10, State.data.tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length * 2)
+            streak:      Math.min(10, Math.floor((Number(State.data?.streak) || 0) / 2)),
+            overdue:     Math.min(10, tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length * 2)
         };
     },
 
@@ -71,7 +73,13 @@ const Report = {
 
         const weekLabelEl = document.getElementById('weekNavLabel');
         const weekRangeEl = document.getElementById('weekNavRange');
-        if (weekLabelEl) weekLabelEl.textContent = State.weekOffset === 0 ? 'This Week' : 'Past Week';
+        if (weekLabelEl) {
+            weekLabelEl.textContent = State.weekOffset === 0
+                ? 'This Week'
+                : State.weekOffset === -1
+                    ? 'Last Week'
+                    : `${Math.abs(State.weekOffset)} Weeks Ago`;
+        }
         if (weekRangeEl) weekRangeEl.textContent = `${months[start.getMonth()]} ${start.getDate()} – ${months[end.getMonth()]} ${end.getDate()}`;
 
         const nextWeekBtn = document.getElementById('weekNextBtn');
@@ -417,8 +425,10 @@ const Report = {
                 const pt = g.querySelector('.chart-point');
                 const rect = pt.getBoundingClientRect();
                 const containerRect = container.getBoundingClientRect();
-                tooltip.style.left = `${rect.left - containerRect.left + rect.width / 2}px`;
-                tooltip.style.top = `${rect.top - containerRect.top}px`;
+                const rawX = rect.left - containerRect.left + rect.width / 2;
+                const clampedX = Math.max(40, Math.min(Math.max(40, containerRect.width - 40), rawX));
+                tooltip.style.left = `${clampedX}px`;
+                tooltip.style.top = `${Math.max(24, rect.top - containerRect.top)}px`;
                 tooltip.classList.add('visible');
             };
             const hideTooltip = () => {
@@ -438,11 +448,17 @@ const Report = {
         const year       = monthStart.getFullYear();
         const days       = [];
 
+        const allTasks = Array.isArray(State.data?.tasks) ? State.data.tasks : [];
+        const allPomo  = Array.isArray(State.data?.pomo) ? State.data.pomo : [];
         for (let day = 1; day <= monthEnd.getDate(); day++) {
             const d   = new Date(year, monthIdx, day);
             const key = `${year}-${String(monthIdx + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-            const tasks  = State.data.tasks.filter(t => t.completed && t.completedAt && Utils.formatDate(new Date(t.completedAt)) === key).length;
-            const focus  = State.data.pomo.filter(p => p.date === key).reduce((sum, p) => sum + p.dur, 0);
+            const tasks  = allTasks.filter(t => {
+                if (!t.completed || !t.completedAt) return false;
+                const cd = new Date(t.completedAt);
+                return !isNaN(cd.getTime()) && Utils.formatDate(cd) === key;
+            }).length;
+            const focus  = allPomo.filter(p => p && p.date === key).reduce((sum, p) => sum + (Number(p.dur) || 0), 0);
             days.push({ day, weekday: d.getDay(), key, tasks, focus, score: tasks + Math.round(focus / 25), isToday: key === Utils.today() });
         }
 
@@ -636,10 +652,11 @@ const Report = {
         const date = new Date(yearPart, monthPart - 1, dayPart, 12, 0, 0);
         const dayLabel = date.toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
 
-        const completedTasks = State.data.tasks.filter(t =>
-            t.completed && t.completedAt &&
-            Utils.formatDate(new Date(t.completedAt)) === dayKey
-        );
+        const completedTasks = (Array.isArray(State.data?.tasks) ? State.data.tasks : []).filter(t => {
+            if (!t.completed || !t.completedAt) return false;
+            const cd = new Date(t.completedAt);
+            return !isNaN(cd.getTime()) && Utils.formatDate(cd) === dayKey;
+        });
 
         const mood = State.data.moods?.find(m => m.date === dayKey)?.mood || '';
         const moodConfigs = {
@@ -737,7 +754,7 @@ const Report = {
             }
         } else {
             const score        = this.getScore(w);
-            const overdueCount = State.data.tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length;
+            const overdueCount = (Array.isArray(State.data?.tasks) ? State.data.tasks : []).filter(t => t.date && t.date < Utils.today() && !t.completed).length;
 
             if (w.totalFocus === 0 && w.totalTasks === 0) {
                 insights.push({ icon: 'clock', text: `Score <strong>${score}/100</strong>. One 25m session starts the week.` });
@@ -882,7 +899,7 @@ const Report = {
         const end = new Date(dates[6] + 'T00:00:00');
         const dateRangeStr = `${months[start.getMonth()]} ${start.getDate()} – ${months[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
 
-        const username = State.user?.displayName || State.data?.settings?.userName || 'Focus Disciple';
+        const username = State.user?.displayName || State.data?.settings?.userName || State.data?.name || 'Focus Disciple';
         const userInitial = username.charAt(0).toUpperCase();
         const userPhoto = (State.user?.photoURL && State.user.photoURL.startsWith('http')) 
             ? State.user.photoURL 
@@ -1489,13 +1506,15 @@ const Report = {
 
             let jsPDFClass = window.jspdf?.jsPDF || window.jsPDF;
             if (!jsPDFClass) {
-                await new Promise(resolve => {
+                await new Promise((resolve, reject) => {
                     const script = document.createElement('script');
                     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
                     script.onload = resolve;
+                    script.onerror = () => reject(new Error('PDF library failed to load (offline or blocked)'));
                     document.head.appendChild(script);
                 });
                 jsPDFClass = window.jspdf?.jsPDF || window.jsPDF;
+                if (!jsPDFClass) throw new Error('PDF library unavailable');
             }
 
             const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -1983,7 +2002,11 @@ const Report = {
             Toast.show('Capturing card…');
             const canvas = await this.generateCardCanvas();
             canvas.toBlob(async (blob) => {
-                if (!blob) throw new Error('Blob generation failed');
+                if (!blob) {
+                    Toast.show('Failed to capture card');
+                    if (btn) btn.classList.remove('loading');
+                    return;
+                }
                 try {
                     await navigator.clipboard.write([
                         new ClipboardItem({ 'image/png': blob })
@@ -2045,7 +2068,11 @@ const Report = {
             dates = Utils.weekDates(State.weekOffset);
             const start = new Date(dates[0] + 'T00:00:00');
             const end = new Date(dates[6] + 'T00:00:00');
-            const label = State.weekOffset === 0 ? 'This Week' : 'Past Week';
+            const label = State.weekOffset === 0
+                ? 'This Week'
+                : State.weekOffset === -1
+                    ? 'Last Week'
+                    : `${Math.abs(State.weekOffset)} Weeks Ago`;
             heading = `### Focussium Audit — ${label} (${months[start.getMonth()]} ${start.getDate()}–${months[end.getMonth()]} ${end.getDate()})`;
             focusMins = w.totalFocus;
             tasksDone = w.totalTasks;
@@ -2130,6 +2157,80 @@ const Report = {
             if (typeof Toast !== 'undefined' && Toast.show) Toast.show('Clipboard blocked — try again');
         }
         return md;
+    },
+
+    downloadCSV() {
+        try {
+            const esc = (v) => {
+                const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+                return /[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            const mode = State.reportMode || 'week';
+            const dates = mode === 'month'
+                ? this.getMonthData(State.monthOffset).days.map(d => d.key)
+                : Utils.weekDates(State.weekOffset);
+            const dateSet = new Set(dates);
+
+            const rows = [['Type', 'Date', 'Title / Note', 'Duration (min)', 'Status / List']];
+
+            // Completed & active tasks relevant to period
+            (State.data?.tasks || []).forEach(t => {
+                const compDate = t.completedAt ? Utils.formatDate(new Date(t.completedAt)) : '';
+                const dueDate = t.due || '';
+                if ((compDate && dateSet.has(compDate)) || (dueDate && dateSet.has(dueDate)) || !dueDate) {
+                    rows.push([
+                        'Task',
+                        compDate || dueDate || Utils.today(),
+                        t.text || '',
+                        '',
+                        `${t.completed ? 'Completed' : 'Open'} (${t.list || 'My Tasks'})`
+                    ]);
+                }
+            });
+
+            // Focus sessions in selected period
+            (State.data?.pomo || []).forEach(p => {
+                if (dateSet.has(p.date)) {
+                    rows.push([
+                        'Focus',
+                        p.date || '',
+                        p.note || 'Focus session',
+                        p.dur || 25,
+                        'Completed'
+                    ]);
+                }
+            });
+
+            // Daily habits in selected period
+            const habitConfig = (State.data?.habitConfig || []).filter(h => h && h.enabled);
+            const habitLog = State.data?.habits || {};
+            dates.forEach(d => {
+                const doneIds = Array.isArray(habitLog[d]) ? habitLog[d] : [];
+                habitConfig.forEach(h => {
+                    if (doneIds.includes(h.id)) {
+                        rows.push(['Habit', d, h.label || h.id, '', 'Done']);
+                    }
+                });
+            });
+
+            const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const label = mode === 'month' ? 'month' : 'week';
+            a.href = url;
+            a.download = `focussium-${label}-${Utils.today()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+            if (typeof Sound !== 'undefined' && Sound.success) Sound.success();
+            if (typeof Toast !== 'undefined' && Toast.show) Toast.show('CSV report downloaded');
+        } catch (e) {
+            if (typeof handleError === 'function') handleError('CSV export failed', e);
+            if (typeof Toast !== 'undefined' && Toast.show) Toast.show('CSV export failed');
+        }
     }
 };
 

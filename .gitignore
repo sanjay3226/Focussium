@@ -17,3 +17,5 @@ npm-debug.log*
 # Node (if ever used)
 node_modules/
 dist/
+desktop/node_modules/
+desktop/dist/

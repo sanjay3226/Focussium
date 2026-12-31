@@ -122,10 +122,10 @@ code,
     outline: none;
 }
 
-/* ── Quiet thin scrollbars ── */
+/* ── Quiet sleek scrollbars (6px, native momentum) ── */
 ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {

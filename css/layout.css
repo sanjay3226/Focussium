@@ -409,38 +409,48 @@ body {
     overscroll-behavior: contain;
 }
 
-/* ── Pages (smooth GPU-only spring arrival) ── */
+/* ── Pages (native butter-smooth scroll + GPU-only spring arrival) ── */
 .page {
     position: absolute;
     inset: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     scroll-padding-top: 16px;
-    padding: 22px 18px 104px;
+    scroll-padding-bottom: 96px;
+    padding: 22px 18px max(112px, calc(88px + env(safe-area-inset-bottom)));
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    visibility: hidden;
+    transform: translateY(8px) scale(0.994);
     pointer-events: none;
     transition:
         opacity var(--dur-base) var(--spring-smooth),
-        transform var(--dur-slow) var(--spring-smooth);
+        transform var(--dur-slow) var(--spring-smooth),
+        visibility 0s linear var(--dur-base);
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.page:hover,
+.page.is-scrolling {
     scrollbar-color: var(--bdh) transparent;
 }
 
 @media (min-width: 640px) {
     .page {
-        padding: 26px 28px 110px;
+        padding: 26px 28px 116px;
+        scrollbar-gutter: stable;
     }
 }
 
 .page::-webkit-scrollbar,
 .modal-body::-webkit-scrollbar,
 .dump-notes-wrap::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
 }
 
 .page::-webkit-scrollbar-track,
@@ -450,20 +460,32 @@ body {
 
 .page::-webkit-scrollbar-thumb,
 .modal-body::-webkit-scrollbar-thumb {
-    background: var(--bdh);
+    background: transparent;
     border-radius: var(--radius-pill);
+    transition: background var(--dur-fast) var(--spring-snappy);
 }
 
 .page:hover::-webkit-scrollbar-thumb,
 .page.is-scrolling::-webkit-scrollbar-thumb,
-.modal-body:hover::-webkit-scrollbar-thumb {
+.modal-body:hover::-webkit-scrollbar-thumb,
+.modal-body.is-scrolling::-webkit-scrollbar-thumb {
+    background: var(--bdh);
+}
+
+.page::-webkit-scrollbar-thumb:hover,
+.modal-body::-webkit-scrollbar-thumb:hover {
     background: var(--bds);
 }
 
 .page.active {
     opacity: 1;
+    visibility: visible;
     transform: none;
     pointer-events: auto;
+    transition:
+        opacity var(--dur-base) var(--spring-smooth),
+        transform var(--dur-slow) var(--spring-smooth),
+        visibility 0s linear 0s;
 }
 
 .page-header {
