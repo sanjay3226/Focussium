@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Focussium Desktop Launcher
+# Serves the bundled offline web app on a fixed localhost origin (required for
+# localStorage continuity, Service Worker, audio playback, and Firebase OAuth's
+# default `localhost` authorized domain) and opens a frameless app window.
+
+PORT="${FOCUSSIUM_PORT:-41731}"
+URL="http://localhost:${PORT}/"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/focussium"
+LOG_FILE="${STATE_DIR}/server.log"
+
+if [[ "${1:-}" == "--remote" ]]; then
+    URL="https://sanjay3226.github.io/Focussium/"
+    APP_DIR=""
+elif [[ -d "$HOME/.local/opt/focussium/app" ]]; then
+    APP_DIR="$HOME/.local/opt/focussium/app"
+elif [[ -d "/usr/share/focussium/app" ]]; then
+    APP_DIR="/usr/share/focussium/app"
+else
+    echo "Focussium app assets not found." >&2
+    exit 1
+fi
+
+start_server() {
+    [[ -z "$APP_DIR" ]] && return 0
+    mkdir -p "$STATE_DIR"
+
+    if python3 -c "import socket,sys; s=socket.socket(); s.settimeout(0.3); sys.exit(0 if s.connect_ex(('127.0.0.1', ${PORT}))==0 else 1)" 2>/dev/null; then
+        return 0
+    fi
+
+    setsid -f python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$APP_DIR" \
+        >>"$LOG_FILE" 2>&1 </dev/null
+
+    for _ in $(seq 1 30); do
+        if python3 -c "import socket,sys; s=socket.socket(); s.settimeout(0.2); sys.exit(0 if s.connect_ex(('127.0.0.1', ${PORT}))==0 else 1)" 2>/dev/null; then
+            return 0
+        fi
+        sleep 0.1
+    done
+
+    echo "Focussium failed to start local server on port ${PORT}. See ${LOG_FILE}" >&2
+    exit 1
+}
+
+launch_window() {
+    if command -v brave-browser >/dev/null 2>&1; then
+        exec brave-browser --app="$URL" --window-size=480,820
+    elif command -v flatpak >/dev/null 2>&1 && flatpak info com.brave.Browser >/dev/null 2>&1; then
+        exec flatpak run com.brave.Browser --app="$URL" --window-size=480,820
+    elif command -v chromium >/dev/null 2>&1; then
+        exec chromium --app="$URL" --window-size=480,820
+    elif command -v chromium-browser >/dev/null 2>&1; then
+        exec chromium-browser --app="$URL" --window-size=480,820
+    elif command -v google-chrome >/dev/null 2>&1; then
+        exec google-chrome --app="$URL" --window-size=480,820
+    elif command -v xdg-open >/dev/null 2>&1; then
+        exec xdg-open "$URL"
+    else
+        echo "Open ${URL} in your browser." >&2
+        exit 1
+    fi
+}
+
+start_server
+launch_window

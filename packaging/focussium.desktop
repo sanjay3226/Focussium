@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Focussium
+GenericName=Focus Workspace
+Comment=A quiet space for deep work, tasks, and habits
+Exec=focussium
+Icon=focussium
+Terminal=false
+Categories=Office;Utility;
+Keywords=focus;pomodoro;tasks;habits;productivity;timer;
+StartupNotify=true
+StartupWMClass=brave-localhost__-Default
