@@ -110,7 +110,8 @@ if command -v rpmbuild >/dev/null 2>&1; then
     mkdir -p "${RPM_TOP}"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
     cp -a "$APP_STAGE" "${RPM_TOP}/SOURCES/app"
     cp -a "${ROOT_DIR}/packaging/focussium-launch" "${ROOT_DIR}/packaging/focussium.desktop" "${RPM_TOP}/SOURCES/"
-    rpmbuild --define "_topdir ${RPM_TOP}" -bb "${ROOT_DIR}/packaging/rpm/focussium.spec"
+    sed "s|^Version:.*|Version:        ${VERSION}|" "${ROOT_DIR}/packaging/rpm/focussium.spec" > "${RPM_TOP}/SPECS/focussium.spec"
+    rpmbuild --define "_topdir ${RPM_TOP}" -bb "${RPM_TOP}/SPECS/focussium.spec"
     find "${RPM_TOP}/RPMS" -name "*.rpm" -exec cp -a {} "${DIST_DIR}/" \;
     echo "Built RPM in ${DIST_DIR}/"
 else
