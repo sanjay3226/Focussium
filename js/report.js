@@ -112,6 +112,7 @@ const Report = {
         });
         const dlIcon = document.getElementById('downloadIcon');
         if (dlIcon && Icons.download) dlIcon.innerHTML = Icons.download(16);
+        this.ensureMarkdownAuditButton();
     },
 
     applyModeVisibility() {
@@ -339,7 +340,7 @@ const Report = {
         const padLeft = 36, padRight = 14, padTop = 16, padBottom = 26;
         const chartW = W - padLeft - padRight;
         const chartH = H - padTop - padBottom;
-        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#8FB080';
+        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#98B589';
         const unit = type === 'focus' ? 'm' : '';
 
         const points = values.map((v, i) => {
@@ -1185,16 +1186,16 @@ const Report = {
         else if (vibe >= 50) { tier = 'STEADY'; }
         else if (vibe >= 30) { tier = 'BUILDING'; }
 
-        /* ---------- background (editorial charcoal-ink / alabaster) ---------- */
+        /* ---------- background (warm espresso-charcoal / linen-cream) ---------- */
         const isLightCanvas = document.documentElement.getAttribute('data-theme') === 'light';
-        const cBgPage = isLightCanvas ? '#F5F3EE' : '#0B0B0C';
-        const cBgCard = isLightCanvas ? '#FFFFFF' : '#141416';
-        const cBorder = isLightCanvas ? 'rgba(24,23,21,0.10)' : 'rgba(244,243,239,0.09)';
-        const cSubtle = isLightCanvas ? 'rgba(24,23,21,0.05)' : 'rgba(244,243,239,0.05)';
-        const cTx1    = isLightCanvas ? '#181715' : '#F4F3EF';
-        const cTx2    = isLightCanvas ? '#3C3A36' : '#D4D2CC';
-        const cTx3    = isLightCanvas ? '#625E57' : '#9E9C95';
-        const cAcTx   = isLightCanvas ? '#FFFFFF' : '#111113';
+        const cBgPage = isLightCanvas ? '#F6F2EA' : '#0F0E0D';
+        const cBgCard = isLightCanvas ? '#FFFFFF' : '#1C1A18';
+        const cBorder = isLightCanvas ? 'rgba(29,25,22,0.08)' : 'rgba(245,240,232,0.09)';
+        const cSubtle = isLightCanvas ? 'rgba(29,25,22,0.05)' : 'rgba(245,240,232,0.05)';
+        const cTx1    = isLightCanvas ? '#1D1916' : '#F5F0E8';
+        const cTx2    = isLightCanvas ? '#403932' : '#D8D0C4';
+        const cTx3    = isLightCanvas ? '#635B52' : '#A69D90';
+        const cAcTx   = isLightCanvas ? '#FFFFFF' : '#151412';
 
         ctx.fillStyle = cBgPage;
         ctx.fillRect(0, 0, W, H);
@@ -1536,18 +1537,18 @@ const Report = {
             // Colors: Theme-aware (BUG-04)
             const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             const css = getComputedStyle(document.documentElement);
-            const acHex = (css.getPropertyValue('--ac').trim() || '#8FB080').replace('#', '');
+            const acHex = (css.getPropertyValue('--ac').trim() || '#98B589').replace('#', '');
             const acR = parseInt(acHex.substring(0, 2), 16) || 56;
             const acG = parseInt(acHex.substring(2, 4), 16) || 182;
             const acB = parseInt(acHex.substring(4, 6), 16) || 255;
 
-            const BG_PAGE     = isLight ? [245, 243, 238] : [11, 11, 12];
-            const BG_CARD     = isLight ? [255, 255, 255] : [20, 20, 22];
-            const BG_CARD_ALT = isLight ? [239, 236, 229] : [30, 30, 34];
-            const BORDER      = isLight ? [220, 215, 204] : [46, 46, 52];
-            const TX_WHITE    = isLight ? [24, 23, 21]    : [244, 243, 239];
-            const TX_GRAY     = isLight ? [98, 94, 87]    : [158, 156, 149];
-            const TX_MUTED    = isLight ? [110, 105, 97]  : [135, 133, 126];
+            const BG_PAGE     = isLight ? [246, 242, 234] : [15, 14, 13];
+            const BG_CARD     = isLight ? [255, 255, 255] : [28, 26, 24];
+            const BG_CARD_ALT = isLight ? [239, 234, 224] : [36, 33, 30];
+            const BORDER      = isLight ? [219, 210, 196] : [58, 53, 48];
+            const TX_WHITE    = isLight ? [29, 25, 22]    : [245, 240, 232];
+            const TX_GRAY     = isLight ? [99, 91, 82]    : [166, 157, 144];
+            const TX_MUTED    = isLight ? [115, 106, 95]  : [143, 134, 121];
             const ACCENT      = [acR, acG, acB];
 
             // Helper Drawing Functions
@@ -2007,6 +2008,128 @@ const Report = {
             Toast.show('Failed to copy card');
             if (btn) btn.classList.remove('loading');
         }
+    },
+
+    ensureMarkdownAuditButton() {
+        if (document.getElementById('copyMarkdownAuditBtn')) return;
+        const dlBtn = document.querySelector('.page[data-page="report"] .download-btn');
+        if (!dlBtn || !dlBtn.parentNode) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'copyMarkdownAuditBtn';
+        btn.className = 'report-md-audit-btn';
+        btn.setAttribute('data-action', 'report-copy-markdown');
+        btn.innerHTML = `${Icons.copy ? Icons.copy(15) : ''}<span>Copy Markdown Audit</span>`;
+        dlBtn.parentNode.insertBefore(btn, dlBtn);
+    },
+
+    buildMarkdownAudit() {
+        const mode = State.reportMode || 'week';
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const habitConfig = (State.data?.habitConfig || (typeof DEFAULT_HABITS !== 'undefined' ? DEFAULT_HABITS : [])).filter(h => h && h.enabled);
+        const habitLog = State.data?.habits || {};
+
+        let heading, dates, focusMins, tasksDone, activeDays, totalDays, scoreLine;
+        if (mode === 'month') {
+            const m = this.getMonthData(State.monthOffset);
+            dates = m.days.map(d => d.key);
+            heading = `### Focussium Audit — ${months[m.month]} ${m.year}`;
+            focusMins = m.totalFocus;
+            tasksDone = m.totalTasks;
+            activeDays = m.activeDays;
+            totalDays = m.days.length;
+            scoreLine = `**Active:** ${activeDays}/${totalDays}d · **Streak:** ${State.data?.streak || 0}d`;
+        } else {
+            const w = Utils.weekData(State.weekOffset);
+            dates = Utils.weekDates(State.weekOffset);
+            const start = new Date(dates[0] + 'T00:00:00');
+            const end = new Date(dates[6] + 'T00:00:00');
+            const label = State.weekOffset === 0 ? 'This Week' : 'Past Week';
+            heading = `### Focussium Audit — ${label} (${months[start.getMonth()]} ${start.getDate()}–${months[end.getMonth()]} ${end.getDate()})`;
+            focusMins = w.totalFocus;
+            tasksDone = w.totalTasks;
+            activeDays = w.activeDays;
+            totalDays = 7;
+            scoreLine = `**Active:** ${activeDays}/7d · **Streak:** ${State.data?.streak || 0}d · **Score:** ${this.getScore(w)}/100`;
+        }
+
+        const dateSet = new Set(dates);
+        const sessions = (State.data?.pomo || []).filter(p => dateSet.has(p.date));
+        const habitPossible = habitConfig.length * dates.length;
+        const habitDone = habitConfig.length
+            ? dates.reduce((sum, d) => sum + habitConfig.filter(h => (habitLog[d] || []).includes(h.id)).length, 0)
+            : 0;
+        const habitPct = habitPossible ? Math.round((habitDone / habitPossible) * 100) : 0;
+
+        const highlights = [];
+        sessions
+            .filter(p => p.note && String(p.note).trim())
+            .slice(-3)
+            .reverse()
+            .forEach(p => {
+                highlights.push(`  - Session (${p.dur || 25}m): ${String(p.note).trim().replace(/\s+/g, ' ').slice(0, 72)}`);
+            });
+
+        if (highlights.length < 3) {
+            (State.data?.tasks || [])
+                .filter(t => t.completed && t.completedAt && dateSet.has(Utils.formatDate(new Date(t.completedAt))))
+                .slice(0, 3 - highlights.length)
+                .forEach(t => {
+                    highlights.push(`  - Task: ${String(t.text || '').trim().replace(/\s+/g, ' ').slice(0, 72)}`);
+                });
+        }
+
+        const lines = [
+            heading,
+            `- **Focus:** ${this.formatDuration(focusMins)} (${sessions.length} session${sessions.length === 1 ? '' : 's'})`,
+            `- **Tasks:** ${tasksDone} completed`,
+            `- **Habits:** ${habitPct}% (${habitDone}/${habitPossible || 0})`,
+            `- ${scoreLine}`
+        ];
+
+        if (highlights.length) {
+            lines.push('- **Highlights:**');
+            lines.push(...highlights);
+        }
+
+        return lines.join('\n');
+    },
+
+    async copyMarkdownAudit() {
+        const md = this.buildMarkdownAudit();
+        const btn = document.getElementById('copyMarkdownAuditBtn');
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(md);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = md;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            if (btn) {
+                if (btn._copyTimer) clearTimeout(btn._copyTimer);
+                btn.classList.add('copied');
+                btn.innerHTML = `${Icons.check ? Icons.check(15) : ''}<span>Copied Markdown Audit</span>`;
+                btn._copyTimer = setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = `${Icons.copy ? Icons.copy(15) : ''}<span>Copy Markdown Audit</span>`;
+                    btn._copyTimer = null;
+                }, 1800);
+            }
+            if (typeof Sound !== 'undefined' && Sound.success) Sound.success();
+            if (typeof Toast !== 'undefined' && Toast.show) Toast.show('Markdown audit copied');
+        } catch (e) {
+            if (typeof handleError === 'function') handleError('Copy Markdown Audit', e);
+            if (typeof Toast !== 'undefined' && Toast.show) Toast.show('Clipboard blocked — try again');
+        }
+        return md;
     }
 };
 
@@ -2029,6 +2152,8 @@ document.addEventListener('click', (e) => {
         if (State.reportMode === 'month') {
             document.getElementById('reportCardDayDetail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
+    } else if (action === 'report-copy-markdown') {
+        Report.copyMarkdownAudit();
     }
 });
 

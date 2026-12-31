@@ -17,7 +17,7 @@
     justify-content: center;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--dur-base) var(--ease-out);
+    transition: opacity 220ms var(--spring-smooth);
 }
 
 .modal.on {
@@ -38,11 +38,11 @@
     border-bottom: none;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: var(--sp-4) var(--sp-5) max(28px, env(safe-area-inset-bottom));
-    transform: translateY(24px);
+    transform: translateY(28px);
     opacity: 0;
-    transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+    transition: transform 320ms var(--spring-smooth), opacity 220ms var(--spring-smooth);
     position: relative;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--card-sheen), var(--shadow-float);
     box-sizing: border-box;
     scrollbar-width: none;
 }
@@ -67,7 +67,8 @@
         border-radius: var(--radius-lg);
         padding: var(--sp-6);
         max-height: 86vh;
-        transform: translateY(10px) scale(0.985);
+        transform: translateY(12px) scale(0.975);
+        transition: transform 300ms var(--spring-snappy), opacity 200ms var(--spring-smooth);
     }
 
     .modal-handle {
@@ -85,6 +86,7 @@
 
 .modal-title {
     font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 80, "WONK" 0;
     font-size: var(--text-xl);
     font-weight: 400;
     line-height: 1.2;
@@ -391,13 +393,15 @@
     text-align: center;
     position: relative;
     overflow: hidden;
-    transform: translateY(8px) scale(0.97);
-    transition: transform var(--dur-slow) var(--ease-out);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(12px) scale(0.96);
+    opacity: 0;
+    transition: transform 320ms var(--spring-bouncy), opacity 220ms var(--spring-smooth);
+    box-shadow: var(--card-sheen), var(--shadow-float);
 }
 
 .modal.on .level-up-card {
     transform: none;
+    opacity: 1;
 }
 
 .level-up-glow {
@@ -514,14 +518,16 @@
     border: 1px solid var(--bdh);
     border-radius: var(--radius-card);
     padding: var(--sp-3) var(--sp-4);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-8px) scale(0.985);
-    transition: transform var(--dur-base) var(--ease-out);
+    box-shadow: var(--card-sheen), var(--shadow-float);
+    transform: translateY(-10px) scale(0.975);
+    opacity: 0;
+    transition: transform 240ms var(--spring-snappy), opacity 180ms var(--spring-smooth);
     box-sizing: border-box;
 }
 
 .cmd-glass.show .cmd-card {
     transform: none;
+    opacity: 1;
 }
 
 .cmd-header {
@@ -622,7 +628,7 @@
     width: 100%;
     max-width: 360px;
     text-align: center;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--card-sheen), var(--shadow-float);
     box-sizing: border-box;
 }
 
@@ -654,6 +660,7 @@
 
 .login-title {
     font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 80, "WONK" 0;
     font-size: var(--text-2xl);
     font-weight: 400;
     color: var(--tx1);
@@ -774,7 +781,7 @@
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: var(--sp-6) var(--sp-5) max(32px, env(safe-area-inset-bottom));
     border: 1px solid var(--bdh);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--card-sheen), var(--shadow-float);
     box-sizing: border-box;
 }
 
@@ -1050,6 +1057,7 @@
     flex-direction: column;
     gap: var(--sp-3);
     position: relative;
+    box-shadow: var(--card-sheen), var(--shadow-card);
     box-sizing: border-box;
 }
 
@@ -1504,6 +1512,23 @@
     opacity: 0.7;
     pointer-events: none;
     cursor: wait;
+}
+
+.account-btn:active,
+.level-up-btn:active,
+.google-btn:active,
+.onboard-btn:active,
+.export-action-btn:active {
+    transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal,
+    .modal-sheet,
+    .level-up-card,
+    .cmd-card {
+        transition-duration: 0.01ms !important;
+    }
 }
 
 .export-action-btn.loading::after {

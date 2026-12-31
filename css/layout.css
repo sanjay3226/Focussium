@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM — APP SHELL LAYOUT
-   Architectural stillness, hairline rails, generous whitespace
-   Responsive: 390px mobile to 1440px desktop
+   FOCUSSIUM v4.2 — APP SHELL LAYOUT
+   Warm espresso/linen matte canvas, tactile spring transitions
+   Solid .bottom-nav (zero backdrop-filter compositing drops)
 ═══════════════════════════════════════════════════════════ */
 
-/* ── Quiet Matte Canvas (zero animated mesh slop) ── */
+/* ── Quiet Matte Canvas ── */
 body {
     background: var(--bg0);
     min-height: 100%;
@@ -23,7 +23,7 @@ body {
     background: var(--bg0);
     z-index: var(--z-loading);
     transition:
-        opacity var(--dur-slow) var(--ease-out),
+        opacity var(--dur-slow) var(--spring-smooth),
         visibility var(--dur-slow) step-end;
 }
 
@@ -38,11 +38,13 @@ body {
     height: 56px;
     border-radius: var(--radius-card);
     border: 1px solid var(--bd);
+    box-shadow: var(--shadow-card);
 }
 
 .ld-title {
     font-family: var(--font-serif);
-    font-size: 1.625rem;
+    font-variation-settings: var(--font-serif-soft);
+    font-size: 1.75rem;
     font-weight: 400;
     letter-spacing: var(--track-tight);
     color: var(--tx1);
@@ -52,7 +54,7 @@ body {
     font-size: var(--text-xs);
     color: var(--tx3);
     font-weight: 500;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
 }
 
 .ld-dots {
@@ -71,7 +73,7 @@ body {
 .ld-dots span:nth-child(2) { animation-delay: 0.16s; }
 .ld-dots span:nth-child(3) { animation-delay: 0.32s; }
 
-/* ── App Shell (centered editorial column framed by hairlines) ── */
+/* ── App Shell (centered warm editorial column framed by hairlines) ── */
 .app {
     position: fixed;
     inset: 0;
@@ -83,10 +85,10 @@ body {
     background: var(--bg0);
     z-index: var(--z-base);
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px) scale(0.996);
     transition:
-        opacity var(--dur-base) var(--ease-out),
-        transform var(--dur-base) var(--ease-out);
+        opacity var(--dur-slow) var(--spring-smooth),
+        transform var(--dur-slow) var(--spring-smooth);
     overflow: hidden;
 }
 
@@ -119,7 +121,7 @@ body {
     border-radius: 50%;
     background: var(--tx4);
     z-index: var(--z-header);
-    transition: background var(--dur-base) var(--ease-out);
+    transition: background var(--dur-base) var(--spring-snappy);
 }
 
 .sync-indicator.synced {
@@ -135,11 +137,11 @@ body {
     background: var(--err);
 }
 
-/* ── Header (calm top bar + hairline separator) ── */
+/* ── Header (calm warm bar + hairline separator) ── */
 .header {
     position: relative;
     z-index: var(--z-header);
-    padding: 14px 18px 10px;
+    padding: 14px 18px 11px;
     background: var(--bg0);
     flex-shrink: 0;
     display: flex;
@@ -167,7 +169,10 @@ body {
     background: transparent;
     border: 1px solid transparent;
     -webkit-tap-highlight-color: transparent;
-    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    transition:
+        background var(--dur-fast) var(--spring-snappy),
+        border-color var(--dur-fast) var(--spring-snappy),
+        transform var(--dur-fast) var(--spring-snappy);
     min-width: 0;
 }
 
@@ -178,6 +183,7 @@ body {
 
 .header-left:active {
     background: var(--bg3);
+    transform: scale(0.97);
 }
 
 .avatar-wrapper {
@@ -280,7 +286,7 @@ body {
     border-radius: var(--radius-pill);
     background: var(--ac);
     width: 0%;
-    transition: width 400ms var(--ease-out);
+    transition: width 460ms var(--spring-smooth);
 }
 
 .header-right {
@@ -303,17 +309,23 @@ body {
     color: var(--tx2);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    transition:
+        background var(--dur-fast) var(--spring-snappy),
+        border-color var(--dur-fast) var(--spring-snappy),
+        color var(--dur-fast) var(--spring-snappy),
+        transform var(--dur-fast) var(--spring-snappy);
 }
 
 .header-btn:hover {
     background: var(--bg2);
     border-color: var(--bdh);
     color: var(--tx1);
+    box-shadow: var(--card-sheen);
 }
 
 .header-btn:active {
     background: var(--bg3);
+    transform: scale(0.95);
 }
 
 .header-btn svg {
@@ -321,7 +333,7 @@ body {
     height: 16px;
 }
 
-/* ── Centered Time Hub (editorial serif clock, zero jitter) ── */
+/* ── Centered Time Hub (soft Fraunces optical serif clock) ── */
 .clock-hero-wrap {
     width: 100%;
     display: flex;
@@ -335,6 +347,7 @@ body {
 
 .clock, #clock {
     font-family: var(--font-serif);
+    font-variation-settings: var(--font-serif-soft);
     font-size: clamp(2rem, 5vw, 2.75rem);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
@@ -362,7 +375,7 @@ body {
     font-size: var(--text-xs);
     color: var(--tx3);
     font-weight: 500;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     font-variant-numeric: tabular-nums;
     display: inline-flex;
@@ -396,7 +409,7 @@ body {
     overscroll-behavior: contain;
 }
 
-/* ── Pages (crisp fade/slide transition, zero blur) ── */
+/* ── Pages (smooth GPU-only spring arrival) ── */
 .page {
     position: absolute;
     inset: 0;
@@ -406,18 +419,20 @@ body {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     scroll-padding-top: 16px;
-    padding: 20px 18px 104px;
+    padding: 22px 18px 104px;
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(10px) scale(0.992);
     pointer-events: none;
-    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+    transition:
+        opacity var(--dur-base) var(--spring-smooth),
+        transform var(--dur-slow) var(--spring-smooth);
     scrollbar-width: thin;
     scrollbar-color: var(--bdh) transparent;
 }
 
 @media (min-width: 640px) {
     .page {
-        padding: 24px 28px 110px;
+        padding: 26px 28px 110px;
     }
 }
 
@@ -475,6 +490,7 @@ body {
 
 .page-header h2 {
     font-family: var(--font-serif);
+    font-variation-settings: var(--font-serif-soft);
     font-size: var(--text-xl);
     font-weight: 400;
     letter-spacing: var(--track-tight);
@@ -503,13 +519,13 @@ body {
     font-weight: 500;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-fast) var(--spring-snappy);
 }
 
 .section-link:hover { color: var(--tx1); }
 .section-link:active { opacity: 0.7; }
 
-/* ── Bottom Nav (minimal hairline dock, <=10px blur) ── */
+/* ── Bottom Nav (SOLID background — zero backdrop-filter / transform drops) ── */
 .bottom-nav {
     position: absolute;
     bottom: 0;
@@ -538,7 +554,10 @@ body {
     cursor: pointer;
     border: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    transition:
+        background var(--dur-fast) var(--spring-snappy),
+        color var(--dur-fast) var(--spring-snappy),
+        transform var(--dur-fast) var(--spring-snappy);
     min-width: 0;
     flex: 1 1 0;
     max-width: 76px;
@@ -561,7 +580,7 @@ body {
     width: 18px;
     height: 18px;
     color: var(--tx3);
-    transition: color var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-fast) var(--spring-snappy), transform var(--dur-fast) var(--spring-bouncy);
 }
 
 .nav-label {
@@ -569,7 +588,7 @@ body {
     font-weight: 500;
     color: var(--tx3);
     letter-spacing: 0.01em;
-    transition: color var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-fast) var(--spring-snappy);
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -593,19 +612,23 @@ body {
     display: none;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--bg0);
+    border: 1.5px solid var(--bg1);
     z-index: 2;
 }
 
 .nav-badge.show { display: flex; }
 
-.nav-item:active { opacity: 0.7; }
+.nav-item:active {
+    transform: scale(0.95);
+    opacity: 0.85;
+}
 
 .nav-item.active {
     background: var(--acs);
 }
 .nav-item.active .nav-icon svg {
     color: var(--ac);
+    transform: translateY(-0.5px);
 }
 .nav-item.active .nav-label {
     color: var(--tx1);
@@ -618,14 +641,14 @@ body {
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 16px;
+    width: 18px;
     height: 2px;
     background: var(--ac);
     border-radius: 0 0 2px 2px;
-    animation: navDotIn var(--dur-base) var(--ease-out);
+    animation: navDotIn var(--dur-base) var(--spring-snappy);
 }
 
-/* ── FAB (solid muted accent, zero neon halo) ── */
+/* ── FAB (tactile warm accent button, soft float shadow) ── */
 .fab {
     position: absolute;
     bottom: 76px;
@@ -637,17 +660,21 @@ body {
     display: none;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-card);
     z-index: var(--z-fab);
     border: 1px solid rgba(0, 0, 0, 0.08);
     -webkit-tap-highlight-color: transparent;
-    transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+    transition:
+        transform var(--dur-fast) var(--spring-bouncy),
+        background var(--dur-fast) var(--spring-snappy),
+        box-shadow var(--dur-fast) var(--spring-snappy);
 }
 
 .fab:hover {
     background: var(--acl);
+    box-shadow: var(--shadow-float);
 }
 
 .fab.show { display: flex; }
-.fab:active { transform: scale(0.94); }
+.fab:active { transform: scale(0.93); }
 .fab svg { width: 20px; height: 20px; color: var(--ac-text); }

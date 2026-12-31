@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM — MOTION & KEYFRAMES
-   Calm, fast, purposeful motion — zero bouncing/pulsing slop
-   Honors prefers-reduced-motion
+   FOCUSSIUM v4.2 — APPLE-GRADE SPRING MOTION & KEYFRAMES
+   GPU-composited transform/opacity only, zero neon/bounce slop
+   Full prefers-reduced-motion safety
 ═══════════════════════════════════════════════════════════ */
 
 /* ── Fade ── */
@@ -11,7 +11,7 @@
 }
 
 @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
     to   { opacity: 1; transform: none; }
 }
 
@@ -20,20 +20,26 @@
     to   { opacity: 1; transform: none; }
 }
 
-/* ── Scale (restrained, no rubbery bounce) ── */
+/* ── GPU Page Arrival ── */
+@keyframes pageArrive {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Scale (restrained spring settle) ── */
 @keyframes scaleIn {
-    from { opacity: 0; transform: scale(0.97); }
+    from { opacity: 0; transform: scale(0.96); }
     to   { opacity: 1; transform: none; }
 }
 
 @keyframes scaleUp {
-    from { opacity: 0; transform: scale(0.95); }
+    from { opacity: 0; transform: scale(0.94); }
     to   { opacity: 1; transform: scale(1); }
 }
 
 /* ── Slide ── */
 @keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(22px); }
     to   { opacity: 1; transform: none; }
 }
 
@@ -42,9 +48,22 @@
     to   { opacity: 1; transform: none; }
 }
 
-/* ── Nav indicator ── */
+/* ── Tactile Checkmark Stroke Draw ── */
+@keyframes checkDraw {
+    from { stroke-dashoffset: 24; opacity: 0.4; }
+    to   { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* ── Tactile Spring Tick Pop ── */
+@keyframes popTick {
+    0%   { transform: scale(0.86); }
+    55%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+/* ── Nav indicator glide ── */
 @keyframes navDotIn {
-    from { transform: translateX(-50%) scaleX(0.4); opacity: 0; }
+    from { transform: translateX(-50%) scaleX(0.35); opacity: 0; }
     to   { transform: translateX(-50%) scaleX(1); opacity: 1; }
 }
 
@@ -60,7 +79,7 @@
     to   { transform: rotate(360deg); }
 }
 
-/* ── Loading dots (gentle opacity wave, no bounce) ── */
+/* ── Loading dots (calm opacity wave) ── */
 @keyframes dotBounce {
     0%, 100% { opacity: 0.25; }
     50%      { opacity: 0.9; }
@@ -74,9 +93,9 @@
     75%      { transform: translateX(-2px); }
 }
 
-/* ── Level-up (quiet reveal, no arcade burst) ── */
+/* ── Level-up (quiet reveal) ── */
 @keyframes levelUpBurst {
-    0%   { transform: scale(0.95); opacity: 0; }
+    0%   { transform: scale(0.96); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 
@@ -87,13 +106,13 @@
 
 /* ── Toast ── */
 @keyframes toastIn {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
     to   { opacity: 1; transform: none; }
 }
 
 @keyframes toastOut {
     from { opacity: 1; transform: none; }
-    to   { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 0; transform: translateY(6px) scale(0.98); }
 }
 
 /* ── Task completing fade ── */
@@ -121,16 +140,26 @@
     from, to { opacity: 0; }
 }
 
-/* ── Stagger-in ── */
+/* ── Stagger-in helper (capped at 6 items, 30ms step) ── */
 @keyframes cardStaggerIn {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(8px) scale(0.992); }
     to   { opacity: 1; transform: none; }
 }
 
-/* ── Habit check (crisp tactile tap) ── */
+.stagger-in {
+    animation: cardStaggerIn var(--dur-slow) var(--spring-smooth) backwards;
+}
+.stagger-in:nth-child(1) { animation-delay: 0ms; }
+.stagger-in:nth-child(2) { animation-delay: 30ms; }
+.stagger-in:nth-child(3) { animation-delay: 60ms; }
+.stagger-in:nth-child(4) { animation-delay: 90ms; }
+.stagger-in:nth-child(5) { animation-delay: 120ms; }
+.stagger-in:nth-child(n+6) { animation-delay: 150ms; }
+
+/* ── Habit check (tactile spring pop) ── */
 @keyframes habitCheckPop {
-    0%   { transform: scale(1); }
-    45%  { transform: scale(1.06); }
+    0%   { transform: scale(0.9); }
+    55%  { transform: scale(1.08); }
     100% { transform: scale(1); }
 }
 
@@ -141,15 +170,22 @@
 }
 
 /* ── Utility animation classes ── */
-.animate-fade-up  { animation: fadeUp   var(--dur-slow) var(--ease-out) backwards; }
-.animate-scale-in { animation: scaleIn  var(--dur-base) var(--ease-out) backwards; }
-.animate-slide-up { animation: slideUp  var(--dur-slow) var(--ease-out) backwards; }
-.animate-pulse    { animation: pulse    1.8s ease-in-out infinite; }
-.animate-spin     { animation: spin     0.8s linear infinite; }
-.animate-shake    { animation: shake    0.32s var(--ease-out); }
+.animate-fade-up  { animation: fadeUp     var(--dur-slow) var(--spring-smooth) backwards; }
+.animate-scale-in { animation: scaleIn    var(--dur-base) var(--spring-snappy) backwards; }
+.animate-slide-up { animation: slideUp    var(--dur-slow) var(--spring-smooth) backwards; }
+.animate-pop-tick { animation: popTick    280ms var(--spring-bouncy); }
+.animate-pulse    { animation: pulse      1.8s ease-in-out infinite; }
+.animate-spin     { animation: spin       0.8s linear infinite; }
+.animate-shake    { animation: shake      320ms var(--spring-snappy); }
+
+.check-draw-path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 0;
+    animation: checkDraw 260ms var(--spring-snappy) both;
+}
 
 .task-item.completing {
-    animation: taskComplete 260ms var(--ease-out) forwards;
+    animation: taskComplete 260ms var(--spring-snappy) forwards;
 }
 
 /* ── Accessibility: honor reduced motion preference ── */

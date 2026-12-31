@@ -64,7 +64,7 @@ const App = {
             Nav.go(hash);
         }
 
-        console.log(`Focussium 4.0 | Schema v${CONFIG.SCHEMA_VERSION} | ${Utils.today()}`);
+        console.log(`Focussium 4.2 | Schema v${CONFIG.SCHEMA_VERSION} | ${Utils.today()}`);
     }
 };
 

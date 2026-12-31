@@ -12,9 +12,26 @@ const CommandGlass = {
         const style = document.createElement('style');
         style.id = 'cmdPaletteStyles';
         style.textContent = `
+            .cmd-glass {
+                transition: opacity 200ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)),
+                            visibility 200ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+            }
+            .cmd-glass .cmd-card {
+                box-shadow: var(--card-sheen, inset 0 1px 0 rgba(255,250,240,0.06)),
+                            var(--shadow-float, 0 20px 50px rgba(0,0,0,0.35));
+                transform: translateY(10px) scale(0.975);
+                opacity: 0;
+                transition: transform 240ms var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                            opacity 180ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+                will-change: transform, opacity;
+            }
+            .cmd-glass.show .cmd-card {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
             .cmd-results {
                 border-top: 1px solid var(--bd);
-                max-height: 240px;
+                max-height: 248px;
                 overflow-y: auto;
                 padding: 6px;
                 display: flex;
@@ -27,16 +44,21 @@ const CommandGlass = {
                 align-items: center;
                 justify-content: space-between;
                 width: 100%;
-                padding: 8px 10px;
+                padding: 9px 11px;
                 border: 0;
-                border-radius: var(--radius-xs, 6px);
+                border-radius: var(--radius-sm, 8px);
                 background: transparent;
                 color: var(--tx2);
                 font-family: var(--font-sans, inherit);
                 font-size: 0.875rem;
                 text-align: left;
                 cursor: pointer;
-                transition: background 120ms ease, color 120ms ease;
+                transition: background 140ms var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                            color 140ms ease,
+                            transform 120ms var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
+            }
+            .cmd-item:active {
+                transform: scale(0.985);
             }
             .cmd-item:hover,
             .cmd-item.is-selected {
@@ -66,6 +88,16 @@ const CommandGlass = {
             }
             .cmd-item.is-selected .cmd-item-kind {
                 color: var(--tx3);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .cmd-glass,
+                .cmd-glass .cmd-card,
+                .cmd-item {
+                    transition: none !important;
+                }
+                .cmd-glass .cmd-card {
+                    transform: none !important;
+                }
             }
         `;
         document.head.appendChild(style);

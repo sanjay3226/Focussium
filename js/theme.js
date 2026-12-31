@@ -7,7 +7,7 @@ const Theme = {
     /* Curated muted palette metadata matching css/tokens.css
        Preserves all legacy accent IDs for Storage/Firestore compatibility. */
     ACCENT_META: {
-        matcha:   { dark: '#8FB080', light: '#3F5E34', n: 'Sage' },
+        matcha:   { dark: '#98B589', light: '#3E5D33', n: 'Sage' },
         neon:     { dark: '#70AEB0', light: '#236062', n: 'Slate Teal' },
         royal:    { dark: '#C9A75E', light: '#7D5B14', n: 'Muted Brass' },
         sunset:   { dark: '#D4816E', light: '#963D28', n: 'Terracotta' },
@@ -89,14 +89,14 @@ const Theme = {
     accentTextColor(r, g, b) {
         const lum = this.luminance(r, g, b);
         const onWhite = this.contrastRatio(lum, 1);
-        const onBlack = this.contrastRatio(lum, this.luminance(17, 17, 19));
-        return onBlack >= onWhite ? '#111113' : '#FFFFFF';
+        const onBlack = this.contrastRatio(lum, this.luminance(21, 20, 18));
+        return onBlack >= onWhite ? '#151412' : '#FFFFFF';
     },
 
     /* ── Dark-shift bright colors on light theme for WCAG AA readability ── */
     ensureReadableOnLight(r, g, b) {
         const lum = this.luminance(r, g, b);
-        if (this.contrastRatio(lum, this.luminance(245, 243, 238)) < 4.5) {
+        if (this.contrastRatio(lum, this.luminance(246, 242, 234)) < 4.5) {
             return this._toHSLDark(r, g, b, 34);
         }
         return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
@@ -178,7 +178,7 @@ const Theme = {
     },
 
     _syncMetaThemeColor(theme) {
-        const color = theme === 'light' ? '#F5F3EE' : '#0B0B0C';
+        const color = theme === 'light' ? '#F6F2EA' : '#0F0E0D';
         const metas = document.querySelectorAll('meta[name="theme-color"]:not([media])');
         metas.forEach(m => m.setAttribute('content', color));
     },

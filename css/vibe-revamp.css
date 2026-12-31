@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM — ANALYTICS & REPORT POLISH
-   Editorial flat charts, hairline rows, muted semantics
+   FOCUSSIUM v4.2 — ANALYTICS & REPORT POLISH
+   Warm editorial cards with inner sheen, Fraunces hero numerals
    Zero neon glows, zero pulsing badges, zero nested cards
 ═══════════════════════════════════════════════════════════ */
 
@@ -54,7 +54,7 @@
     border: none;
     border-bottom: 1px solid var(--bd);
     border-radius: 0;
-    transition: background var(--dur-fast) var(--ease-out);
+    transition: background var(--dur-fast) var(--spring-snappy);
 }
 
 .habits-heatmap-row:last-child {
@@ -99,10 +99,13 @@
 
 .habits-heatmap-dot {
     aspect-ratio: 1;
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--bg3);
     border: 1px solid var(--bd);
-    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    transition:
+        background var(--dur-fast) var(--spring-snappy),
+        border-color var(--dur-fast) var(--spring-snappy),
+        transform var(--dur-fast) var(--spring-bouncy);
     cursor: default;
     position: relative;
 }
@@ -169,7 +172,7 @@
     margin-top: 2px;
 }
 
-/* ---- Score Breakdown Bars (flat 4px tracks, zero glow) ---- */
+/* ---- Score Breakdown Bars (flat 4px tracks, smooth spring fill) ---- */
 .score-breakdown-bars {
     display: flex;
     flex-direction: column;
@@ -203,7 +206,8 @@
     height: 100%;
     border-radius: var(--radius-pill);
     background: var(--ac);
-    transition: width 500ms var(--ease-out);
+    transition: width 560ms var(--spring-smooth), transform 560ms var(--spring-smooth);
+    transform-origin: left center;
 }
 
 .breakdown-bar-fill.negative {
@@ -274,7 +278,8 @@
     border-radius: var(--radius-md);
     padding: 10px 12px;
     text-align: left;
-    transition: border-color var(--dur-fast) var(--ease-out);
+    box-shadow: var(--card-sheen);
+    transition: border-color var(--dur-fast) var(--spring-snappy), transform var(--dur-fast) var(--spring-snappy);
 }
 
 .report-stat:hover {
@@ -299,13 +304,14 @@
     margin-top: 2px;
 }
 
-/* ---- AI Insights Card (flat hairline, zero gradient glow) ---- */
+/* ---- AI Insights Card (tactile hairline, zero gradient glow) ---- */
 .ai-insights-card {
     background: var(--bg2);
     border: 1px solid var(--bd);
     border-radius: var(--radius-card);
     padding: var(--sp-4) var(--sp-5);
     margin: var(--sp-3) 0;
+    box-shadow: var(--shadow-card);
 }
 
 .ai-insights-badge {
@@ -373,13 +379,14 @@
     font-weight: 600;
 }
 
-/* ---- Score Hero (editorial, zero pulsing radial blob) ---- */
+/* ---- Score Hero (warm Fraunces editorial card) ---- */
 .score-hero {
     background: var(--bg2);
     border: 1px solid var(--bd);
     border-radius: var(--radius-card);
     padding: var(--sp-5);
     margin-bottom: var(--sp-4);
+    box-shadow: var(--shadow-card);
     position: relative;
 }
 
@@ -419,7 +426,7 @@
     stroke-dashoffset: 377;
     transform: rotate(-90deg);
     transform-origin: 70px 70px;
-    transition: stroke-dashoffset 600ms var(--ease-out);
+    transition: stroke-dashoffset 680ms var(--spring-smooth);
 }
 
 .vibe-gauge-inner {
@@ -433,7 +440,8 @@
 
 .vibe-gauge-score {
     font-family: var(--font-serif);
-    font-size: 1.75rem;
+    font-variation-settings: var(--font-serif-soft);
+    font-size: 1.875rem;
     font-weight: 400;
     color: var(--tx1);
     line-height: 1;
@@ -466,20 +474,22 @@
 
 .vibe-rating-title {
     font-family: var(--font-serif);
+    font-variation-settings: var(--font-serif-soft);
     font-size: 1.375rem;
     font-weight: 400;
     color: var(--tx1);
     line-height: 1.2;
 }
 
-/* ---- Report Card (flat collapsible hairline panel) ---- */
+/* ---- Report Card (tactile collapsible card) ---- */
 .report-card {
     border-radius: var(--radius-card);
     overflow: hidden;
     border: 1px solid var(--bd);
     background: var(--bg2);
     margin-bottom: var(--sp-3);
-    transition: border-color var(--dur-fast) var(--ease-out);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--dur-fast) var(--spring-snappy);
 }
 
 .report-card:hover {
@@ -495,7 +505,7 @@
     background: transparent;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    transition: background var(--dur-fast) var(--ease-out);
+    transition: background var(--dur-fast) var(--spring-snappy);
 }
 
 .report-card-header:hover {
@@ -519,7 +529,7 @@
 
 .report-card-chevron {
     color: var(--tx3);
-    transition: transform var(--dur-base) var(--ease-out);
+    transition: transform var(--dur-base) var(--spring-snappy);
     display: flex;
     align-items: center;
 }
@@ -535,10 +545,10 @@
 
 .report-card.expanded .report-card-body {
     display: block;
-    animation: fadeUp var(--dur-base) var(--ease-out) both;
+    animation: fadeUp var(--dur-base) var(--spring-smooth) both;
 }
 
-/* ---- Light mode overrides (use tokens — no hardcoded greys) ---- */
+/* ---- Light mode overrides (tokens only) ---- */
 [data-theme="light"] .habits-heatmap-row {
     background: transparent;
     border-color: var(--bd);
@@ -555,5 +565,5 @@
 }
 
 [data-theme="light"] .score-hero {
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-card);
 }

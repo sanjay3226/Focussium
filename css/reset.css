@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM — RESET + BASE TYPOGRAPHY
-   Editorial clarity, tabular-nums precision, crisp focus rings
+   FOCUSSIUM v4.2 — RESET + BASE TYPOGRAPHY
+   Cozy Fraunces optical serif × Plus Jakarta Sans × JetBrains Mono
+   Tabular-nums precision, crisp keyboard focus rings
 ═══════════════════════════════════════════════════════════ */
 
 *,
@@ -32,7 +33,20 @@ body {
     overflow: hidden;
     background: var(--bg0);
     color: var(--tx1);
-    transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+    transition: background var(--dur-base) var(--spring-smooth), color var(--dur-base) var(--spring-smooth);
+}
+
+/* ── Cozy optical serif warmth ── */
+.font-serif,
+h1,
+.ld-title,
+.page-header h2,
+.clock,
+#clock,
+.vibe-rating-title,
+.vibe-gauge-score,
+.week-snapshot-score {
+    font-variation-settings: var(--font-serif-soft);
 }
 
 /* ── Form elements ── */

@@ -5,6 +5,7 @@
 
 const Tasks = {
     _delegated: false,
+    _skipAnim: false,
 
     getVisibleToday() {
         const today = Utils.today();
@@ -24,6 +25,7 @@ const Tasks = {
 
     taskHTML(task, index = 0, options = {}) {
         const isPreview = Boolean(options.preview);
+        const animate = Boolean(options.animate);
         const today = Utils.today();
         const metaParts = [];
 
@@ -104,11 +106,14 @@ const Tasks = {
                 </button>
             </div>`;
 
+        const enterClass = animate && index < 6 ? 'row-enter' : '';
+        const staggerAttr = animate && index < 6 ? `style="--stagger-i:${index}"` : '';
+
         return `
-        <div class="task-item ${priority ? `priority-${priority}` : ''} ${task.completed ? 'completed' : ''} ${isPreview ? 'is-preview' : ''}"
+        <div class="task-item ${priority ? `priority-${priority}` : ''} ${task.completed ? 'completed' : ''} ${isPreview ? 'is-preview' : ''} ${enterClass}"
              data-id="${task.id}"
              ${isPreview ? '' : 'draggable="true"'}
-             style="animation-delay:${Math.min(index, 8) * 0.025}s">
+             ${staggerAttr}>
             <button type="button"
                     class="task-checkbox ${task.completed ? 'checked' : ''}"
                     data-action="toggle-task"
@@ -117,7 +122,7 @@ const Tasks = {
                     aria-pressed="${Boolean(task.completed)}">
                 ${Icons.check(11)}
             </button>
-            <div class="task-content" data-action="expand-task" data-task-id="${task.id}">
+            <div class="task-content" data-action="expand-task" data-task-id="${task.id}" ${isPreview ? 'role="link" tabindex="0"' : ''}>
                 <div class="task-title-row">
                     <div class="task-title">${Utils.escape(task.text)}</div>
                     <div class="task-title-tail">
@@ -160,8 +165,8 @@ const Tasks = {
         });
 
         Storage.save();
-        this.render();
-        if (typeof Home !== 'undefined') Home.render();
+        this.render({ silent: true });
+        if (typeof Home !== 'undefined') Home.render({ silent: true });
         if (typeof Nav !== 'undefined') Nav.updateBadges();
         Sound.success();
         Toast.show('Task added');
@@ -233,6 +238,18 @@ const Tasks = {
 
         const taskItem = e.target.closest('.task-item');
         if (!taskItem || taskItem.classList.contains('is-preview')) {
+            if (typeof Nav !== 'undefined' && State.currentPage === 'home') {
+                const task = State.data.tasks.find(t => t.id === taskId);
+                if (task && State.data.currentList !== 'All' && State.data.currentList !== task.list) {
+                    State.data.currentList = task.list || 'All';
+                }
+                Nav.go('tasks');
+                requestAnimationFrame(() => {
+                    const target = document.querySelector(`.page[data-page="tasks"] .task-item[data-id="${taskId}"]`);
+                    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                return;
+            }
             this.openEdit(taskId);
             return;
         }
@@ -247,7 +264,9 @@ const Tasks = {
         }
     },
 
-    render() {
+    render(opts = {}) {
+        const shouldAnimate = !opts.silent && !this._skipAnim;
+        this._skipAnim = false;
         const todayTasks = this.getVisibleToday();
         const listsWithTasks = State.data.lists.filter(l => todayTasks.some(t => t.list === l));
         const tabs = ['All', ...listsWithTasks];
@@ -337,12 +356,12 @@ const Tasks = {
         const doneTasks = renderTasks.filter(t => t.completed);
 
         const openHTML = openTasks.length
-            ? `<div class="task-list-frame">${openTasks.map((t, i) => this.taskHTML(t, i)).join('')}</div>`
+            ? `<div class="task-list-frame">${openTasks.map((t, i) => this.taskHTML(t, i, { animate: shouldAnimate })).join('')}</div>`
             : '';
 
         const doneHTML = doneTasks.length
             ? `<div class="task-group-label">Completed <span class="tabular-nums">${doneTasks.length}</span></div>
-               <div class="task-list-frame is-completed">${doneTasks.map((t, i) => this.taskHTML(t, i)).join('')}</div>`
+               <div class="task-list-frame is-completed">${doneTasks.map((t, i) => this.taskHTML(t, i, { animate: false })).join('')}</div>`
             : '';
 
         const hintHTML = openTasks.length > 1
@@ -582,8 +601,8 @@ const Tasks = {
         Storage.save();
 
         const syncViews = () => {
-            this.render();
-            if (typeof Home !== 'undefined') Home.render();
+            this.render({ silent: true });
+            if (typeof Home !== 'undefined') Home.render({ silent: true });
             if (typeof Nav !== 'undefined') Nav.updateBadges();
             if (State.currentPage === 'report' && typeof Report !== 'undefined') Report.render();
         };
@@ -592,8 +611,13 @@ const Tasks = {
             Sound.success();
             document.querySelectorAll(`.task-item[data-id="${id}"]`).forEach(el => {
                 el.classList.add('completing');
+                const cb = el.querySelector('.task-checkbox');
+                if (cb) {
+                    cb.classList.add('checked');
+                    cb.setAttribute('aria-pressed', 'true');
+                }
             });
-            setTimeout(syncViews, 220);
+            setTimeout(syncViews, 160);
         } else {
             Sound.click();
             syncViews();
@@ -606,31 +630,45 @@ const Tasks = {
 
         task.subtasks[subIndex].done = !task.subtasks[subIndex].done;
         Storage.save();
-        this.render();
+        this.render({ silent: true });
         Sound.click();
     },
 
     remove(id) {
-        const removedTask = State.data.tasks.find(t => t.id === id);
-        State.data.tasks = State.data.tasks.filter(t => t.id !== id);
+        const removedIndex = State.data.tasks.findIndex(t => t.id === id);
+        if (removedIndex === -1) return;
+        const removedTask = State.data.tasks[removedIndex];
+
+        State.data.tasks.splice(removedIndex, 1);
         Storage.save();
-        this.render();
-        if (typeof Home !== 'undefined') Home.render();
+        this.render({ silent: true });
+        if (typeof Home !== 'undefined') Home.render({ silent: true });
         if (typeof Nav !== 'undefined') Nav.updateBadges();
         if (State.currentPage === 'report' && typeof Report !== 'undefined') Report.render();
         Sound.delete();
 
-        if (removedTask) {
+        if (typeof Toast !== 'undefined' && Toast.showUndo) {
+            let restored = false;
             Toast.showUndo('Task removed', () => {
-                State.data.tasks.unshift(removedTask);
+                if (restored) return;
+                restored = true;
+                const insertAt = Math.max(0, Math.min(removedIndex, State.data.tasks.length));
+                State.data.tasks.splice(insertAt, 0, removedTask);
                 Storage.save();
-                this.render();
-                if (typeof Home !== 'undefined') Home.render();
+                this.render({ silent: true });
+                if (typeof Home !== 'undefined') Home.render({ silent: true });
                 if (typeof Nav !== 'undefined') Nav.updateBadges();
+                if (State.currentPage === 'report' && typeof Report !== 'undefined') Report.render();
                 Sound.success();
                 Toast.show('Task restored');
             });
-        } else {
+            // Keep undo window at a full 5 seconds
+            clearTimeout(Toast.undoTimeout);
+            Toast.undoTimeout = setTimeout(() => {
+                const el = document.getElementById('toast');
+                el?.classList.remove('show', 'has-undo');
+            }, 5000);
+        } else if (typeof Toast !== 'undefined') {
             Toast.show('Task removed');
         }
     },
@@ -731,6 +769,35 @@ const Tasks = {
                 const input = document.getElementById('taskQuickAddInput');
                 Tasks.quickAdd(input?.value || '');
             }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const tag = e.target?.tagName;
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+            if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+            // Keyboard Enter/Space on Home preview task row
+            if ((e.key === 'Enter' || e.key === ' ') && e.target?.matches('.task-item.is-preview .task-content')) {
+                e.preventDefault();
+                Tasks.toggleExpand(e, e.target.dataset.taskId);
+                return;
+            }
+
+            if (e.key.toLowerCase() !== 'n') return;
+            if (document.querySelector('.modal.on, #fullscreenPomo.on, #commandGlass.on')) return;
+
+            e.preventDefault();
+            if (State.currentPage !== 'tasks' && typeof Nav !== 'undefined') {
+                Nav.go('tasks');
+            }
+            requestAnimationFrame(() => {
+                const input = document.getElementById('taskQuickAddInput');
+                if (input) {
+                    input.focus({ preventScroll: false });
+                } else {
+                    Tasks.openAddModal();
+                }
+            });
         });
     }
 };

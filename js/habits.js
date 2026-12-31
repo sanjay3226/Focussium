@@ -24,10 +24,11 @@ const Habits = {
     },
 
     /* ─── RENDER MAIN HABITS PAGE ─── */
-    render() {
+    render(opts = {}) {
         const container = document.getElementById('habitsContainer');
         if (!container) return;
 
+        const animate    = !opts.silent;
         const today      = Utils.today();
         const config     = this._getConfig();
         const enabled    = config.filter(h => h.enabled);
@@ -61,11 +62,14 @@ const Habits = {
                 <div class="habits-empty-icon">${Icons.shield(28)}</div>
                 <p>No active habits. Add one below to start tracking.</p>
             </div>` :
-            enabled.map(habit => {
+            enabled.map((habit, idx) => {
                 const done = todayDone.includes(habit.id);
+                const enterClass = animate && idx < 6 ? 'row-enter' : '';
+                const enterStyle = animate && idx < 6 ? `style="--stagger-i:${idx}"` : '';
                 return `
                 <button type="button"
-                        class="habit-item ${done ? 'done' : ''}"
+                        class="habit-item ${done ? 'done' : ''} ${enterClass}"
+                        ${enterStyle}
                         data-action="toggle-habit"
                         data-habit-id="${habit.id}"
                         aria-pressed="${done}">
@@ -166,7 +170,7 @@ const Habits = {
         }
 
         Storage.save();
-        this.render();
+        this.render({ silent: true });
         if (typeof Home !== 'undefined') Home.renderHabitsPreview();
     },
 
@@ -176,7 +180,7 @@ const Habits = {
         if (!habit) return;
         habit.enabled = !habit.enabled;
         Storage.save();
-        this.render();
+        this.render({ silent: true });
         if (typeof Home !== 'undefined') Home.renderHabitsPreview();
         Sound.click();
     },

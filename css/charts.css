@@ -1,8 +1,22 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM — CHARTS, HEATMAP & CALENDAR
-   Editorial flat analytics (Linear / Stripe craft)
-   Hairline gridlines, tabular-nums, muted single accent
+   FOCUSSIUM — CHARTS, HEATMAP & CALENDAR (v4.2 Cozy)
+   Warm espresso/linen craft, Fraunces numerals, GPU draw-ins
 ═══════════════════════════════════════════════════════════ */
+
+@keyframes barGrowX {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@keyframes cellSoftIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes chartLineReveal {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
 /* ── Report stats bar ── */
 .report-stats {
@@ -14,6 +28,7 @@
     border-radius: var(--radius-card, 12px);
     overflow: hidden;
     margin-bottom: var(--sp-4, 16px);
+    box-shadow: var(--card-sheen, none), var(--shadow-card, none);
 }
 
 @media (min-width: 440px) {
@@ -42,13 +57,29 @@
 }
 
 .report-stat-val {
-    font-family: var(--font-sans);
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-family: var(--font-serif, var(--font-sans));
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-size: 1.375rem;
+    font-weight: 500;
     color: var(--tx1);
     line-height: 1.1;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
+}
+
+.vibe-gauge-score {
+    font-family: var(--font-serif, Georgia, serif);
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.vibe-rating-title,
+.report-card-header-left {
+    font-family: var(--font-sans);
+}
+
+.vibe-gauge-fill {
+    transition: stroke-dashoffset 0.7s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .report-stat-lbl {
@@ -138,16 +169,18 @@
     background: transparent;
     color: var(--tx3);
     cursor: pointer;
-    transition: background var(--dur-fast, 120ms) var(--ease-out, ease),
-                color var(--dur-fast, 120ms) var(--ease-out, ease);
+    transition: background var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                color var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                transform var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .chart-tab-btn:hover { color: var(--tx2); }
+.chart-tab-btn:active { transform: scale(0.96); }
 
 .chart-tab-btn.active {
     background: var(--bg2);
     color: var(--tx1);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--card-sheen, none), 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 
 .chart-tab-btn:focus-visible {
@@ -180,11 +213,13 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    animation: chartLineReveal 0.42s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 .chart-area {
     fill: url(#chartGrad);
     opacity: 0.14;
+    animation: chartLineReveal 0.5s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 .chart-point {
@@ -411,8 +446,10 @@
 }
 
 .streak-count-num {
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-family: var(--font-serif, var(--font-sans));
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-size: 1.625rem;
+    font-weight: 500;
     color: var(--tx1);
     line-height: 1.05;
     letter-spacing: -0.02em;
@@ -640,7 +677,9 @@
     height: 100%;
     background: var(--ac);
     border-radius: 2px;
-    transition: width var(--dur-slow, 280ms) var(--ease-out, ease);
+    transform-origin: left center;
+    animation: barGrowX 0.52s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    transition: width var(--dur-slow, 280ms) var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .breakdown-bar-fill.negative {
@@ -792,7 +831,9 @@
 .timeline-bar-fill {
     height: 100%;
     border-radius: 2px;
-    transition: width var(--dur-slow, 280ms) var(--ease-out, ease);
+    transform-origin: left center;
+    animation: barGrowX 0.48s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    transition: width var(--dur-slow, 280ms) var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .timeline-bar-fill.focus {
@@ -879,14 +920,18 @@
     font-size: 0.6875rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    transition: border-color var(--dur-fast, 120ms) var(--ease-out, ease);
+    transition: border-color var(--dur-fast, 120ms) var(--ease-out, ease),
+                transform var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     position: relative;
     border: 1px solid transparent;
+    animation: cellSoftIn 0.3s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    animation-delay: calc(min(var(--cell-i, 0), 14) * 18ms);
 }
 
-.gh-cell:hover { border-color: var(--bdh); }
+.gh-cell:hover { border-color: var(--bdh); transform: scale(1.04); }
+.gh-cell:active { transform: scale(0.95); }
 .gh-cell.today { outline: 1.5px solid var(--ac); outline-offset: 1px; }
 .gh-cell.selected { border-color: var(--tx1); }
 
@@ -1091,4 +1136,69 @@
     .streak-dot {
         height: 13px;
     }
+}
+
+/* ── Copy Markdown Audit button ── */
+.report-md-audit-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 16px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-card, 12px);
+    background: var(--bg2);
+    border: 1px solid var(--bd);
+    box-shadow: var(--card-sheen, none), var(--shadow-card, none);
+    color: var(--tx1);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                border-color var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                color var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                transform var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.report-md-audit-btn:hover {
+    background: var(--bg3);
+    border-color: var(--bdh);
+}
+
+.report-md-audit-btn:active {
+    transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .breakdown-bar-fill,
+    .timeline-bar-fill,
+    .gh-cell,
+    .chart-line,
+    .chart-area {
+        animation: none !important;
+    }
+    .vibe-gauge-fill {
+        transition: none !important;
+    }
+}
+
+.report-md-audit-btn:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
+
+.report-md-audit-btn.copied {
+    border-color: var(--ok);
+    color: var(--ok);
+}
+
+.report-md-audit-btn svg {
+    flex-shrink: 0;
+    color: var(--tx3);
+}
+
+.report-md-audit-btn.copied svg {
+    color: var(--ok);
 }

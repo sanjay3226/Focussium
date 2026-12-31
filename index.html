@@ -20,9 +20,9 @@
 
     <!-- PWA & Mobile Theme -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0B0B0C">
-    <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0F0E0D">
+    <meta name="theme-color" content="#0F0E0D" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)">
 
     <!-- Mobile App Capable -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -56,23 +56,23 @@
     <meta name="twitter:description" content="Calm, offline-first PWA with focus timer, task manager, habit streaks, break exercises, and weekly review.">
     <meta name="twitter:image" content="https://sanjay3226.github.io/Focussium/og-image.png">
 
-    <!-- Fonts (Newsreader + Instrument Sans + JetBrains Mono) -->
+    <!-- Fonts (Fraunces + Plus Jakarta Sans + JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..600;1,9..144,50..100,400..500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- CSS - modular (tokens first, then reset, then layout) -->
-    <link rel="stylesheet" href="css/tokens.css?v=400">
-    <link rel="stylesheet" href="css/reset.css?v=400">
-    <link rel="stylesheet" href="css/animations.css?v=400">
-    <link rel="stylesheet" href="css/layout.css?v=400">
-    <link rel="stylesheet" href="css/components.css?v=400">
-    <link rel="stylesheet" href="css/pages.css?v=400">
-    <link rel="stylesheet" href="css/modals.css?v=400">
-    <link rel="stylesheet" href="css/timer.css?v=400">
-    <link rel="stylesheet" href="css/charts.css?v=400">
-    <link rel="stylesheet" href="css/games.css?v=400">
-    <link rel="stylesheet" href="css/vibe-revamp.css?v=400">
+    <link rel="stylesheet" href="css/tokens.css?v=420">
+    <link rel="stylesheet" href="css/reset.css?v=420">
+    <link rel="stylesheet" href="css/animations.css?v=420">
+    <link rel="stylesheet" href="css/layout.css?v=420">
+    <link rel="stylesheet" href="css/components.css?v=420">
+    <link rel="stylesheet" href="css/pages.css?v=420">
+    <link rel="stylesheet" href="css/modals.css?v=420">
+    <link rel="stylesheet" href="css/timer.css?v=420">
+    <link rel="stylesheet" href="css/charts.css?v=420">
+    <link rel="stylesheet" href="css/games.css?v=420">
+    <link rel="stylesheet" href="css/vibe-revamp.css?v=420">
 </head>
 
 <body>
@@ -824,8 +824,8 @@
                         </div>
                         <div class="custom-color-input-row">
                             <span class="custom-color-hash">#</span>
-                            <input type="text"  class="custom-color-input"  id="customHexInput"    placeholder="8FB080" maxlength="6" autocomplete="off" spellcheck="false">
-                            <input type="color" class="custom-color-native" id="customColorNative" value="#8FB080" title="Pick custom color">
+                            <input type="text"  class="custom-color-input"  id="customHexInput"    placeholder="98B589" maxlength="6" autocomplete="off" spellcheck="false">
+                            <input type="color" class="custom-color-native" id="customColorNative" value="#98B589" title="Pick custom color">
                             <button class="custom-color-apply" id="customColorApply" data-action="settings-apply-custom-color">Apply</button>
                         </div>
                     </div>
@@ -1086,38 +1086,38 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
 
     <!-- Core utilities (no dependencies) -->
-    <script src="js/icons.js?v=400"></script>
-    <script src="js/sounds.js?v=400"></script>
-    <script src="js/firebase-config.js?v=400"></script>
-    <script src="js/config.js?v=400"></script>
-    <script src="js/state.js?v=400"></script>
-    <script src="js/utils.js?v=400"></script>
-    <script src="js/storage.js?v=400"></script>
-    <script src="js/theme.js?v=400"></script>
-    <script src="js/toast.js?v=400"></script>
+    <script src="js/icons.js?v=420"></script>
+    <script src="js/sounds.js?v=420"></script>
+    <script src="js/firebase-config.js?v=420"></script>
+    <script src="js/config.js?v=420"></script>
+    <script src="js/state.js?v=420"></script>
+    <script src="js/utils.js?v=420"></script>
+    <script src="js/storage.js?v=420"></script>
+    <script src="js/theme.js?v=420"></script>
+    <script src="js/toast.js?v=420"></script>
 
     <!-- Features (depend on core) -->
-    <script src="js/auth.js?v=400"></script>
-    <script src="js/router.js?v=400"></script>
-    <script src="js/clock.js?v=400"></script>
-    <script src="js/confetti.js?v=400"></script>
-    <script src="js/quotes.js?v=400"></script>
-    <script src="js/level.js?v=400"></script>
-    <script src="js/tasks.js?v=400"></script>
-    <script src="js/dump.js?v=400"></script>
-    <script src="js/pomo.js?v=400"></script>
-    <script src="js/habits.js?v=400"></script>
-    <script src="js/home.js?v=400"></script>
-    <script src="js/report.js?v=400"></script>
-    <script src="js/account.js?v=400"></script>
-    <script src="js/settings.js?v=400"></script>
-    <script src="js/onboard.js?v=400"></script>
-    <script src="js/command-glass.js?v=400"></script>
-    <script src="js/games.js?v=400"></script>
-    <script src="js/smooth-scroll.js?v=400"></script>
+    <script src="js/auth.js?v=420"></script>
+    <script src="js/router.js?v=420"></script>
+    <script src="js/clock.js?v=420"></script>
+    <script src="js/confetti.js?v=420"></script>
+    <script src="js/quotes.js?v=420"></script>
+    <script src="js/level.js?v=420"></script>
+    <script src="js/tasks.js?v=420"></script>
+    <script src="js/dump.js?v=420"></script>
+    <script src="js/pomo.js?v=420"></script>
+    <script src="js/habits.js?v=420"></script>
+    <script src="js/home.js?v=420"></script>
+    <script src="js/report.js?v=420"></script>
+    <script src="js/account.js?v=420"></script>
+    <script src="js/settings.js?v=420"></script>
+    <script src="js/onboard.js?v=420"></script>
+    <script src="js/command-glass.js?v=420"></script>
+    <script src="js/games.js?v=420"></script>
+    <script src="js/smooth-scroll.js?v=420"></script>
 
     <!-- Boot (last - all modules must be defined first) -->
-    <script src="js/app.js?v=400"></script>
+    <script src="js/app.js?v=420"></script>
 
     <!-- Global data-action event bus (replaces all inline onclick) -->
     <script>

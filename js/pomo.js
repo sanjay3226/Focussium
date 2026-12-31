@@ -47,6 +47,9 @@ const Pomo = {
             tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
+        this.initModeIndicator();
+        this.initIntentionUI();
+        this.initNotifyUI();
         this.updateDisplay();
         this.renderDots();
         this.updatePlayButton(Boolean(State.pomo.running));
@@ -54,6 +57,120 @@ const Pomo = {
         this.cycleInsight(true);
         this.initAmbientUI();
         this.bindShortcuts();
+    },
+
+    initModeIndicator() {
+        const tabsWrap = document.querySelector('.pomo-mode-tabs');
+        if (!tabsWrap) return;
+        let indicator = document.getElementById('pomoModeIndicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.id = 'pomoModeIndicator';
+            indicator.className = 'pomo-mode-indicator';
+            indicator.setAttribute('aria-hidden', 'true');
+            tabsWrap.insertBefore(indicator, tabsWrap.firstChild);
+        }
+        this.updateModeIndicator(State.pomo.mode || 'focus');
+    },
+
+    updateModeIndicator(mode) {
+        const tabsWrap = document.querySelector('.pomo-mode-tabs');
+        if (!tabsWrap) return;
+        const idxMap = { focus: 0, break: 1, long: 2 };
+        const idx = idxMap[mode] !== undefined ? idxMap[mode] : 0;
+        tabsWrap.style.setProperty('--mode-idx', String(idx));
+        tabsWrap.dataset.hasIndicator = 'true';
+    },
+
+    initIntentionUI() {
+        const container = document.querySelector('.pomo-container');
+        const modeTabs  = container?.querySelector('.pomo-mode-tabs');
+        if (!container || !modeTabs) return;
+
+        let input = document.getElementById('pomoIntention');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'text';
+            input.id = 'pomoIntention';
+            input.className = 'pomo-intention-input';
+            input.placeholder = 'Focusing on...';
+            input.maxLength = 80;
+            input.autocomplete = 'off';
+            input.setAttribute('aria-label', 'Session intention');
+
+            input.addEventListener('input', () => {
+                State.pomo.intention = input.value;
+                this.syncFullscreenIntention();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    input.blur();
+                } else if (e.key === 'Escape') {
+                    input.blur();
+                }
+            });
+
+            modeTabs.insertAdjacentElement('afterend', input);
+        }
+
+        if (typeof State.pomo.intention === 'string') {
+            input.value = State.pomo.intention;
+        }
+        this.syncFullscreenIntention();
+    },
+
+    syncFullscreenIntention() {
+        const fs = document.getElementById('fullscreenPomo');
+        if (!fs) return;
+        let el = document.getElementById('fsIntention');
+        const note = (State.pomo.intention || '').trim();
+        if (!note) {
+            if (el) el.textContent = '';
+            return;
+        }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'fsIntention';
+            el.className = 'fs-intention';
+            const label = document.getElementById('fsLabel');
+            if (label) label.insertAdjacentElement('afterend', el);
+            else fs.appendChild(el);
+        }
+        el.textContent = note;
+    },
+
+    initNotifyUI() {
+        const focusBtn = document.getElementById('pomoFocusModeBtn');
+        if (!focusBtn || !focusBtn.parentElement) return;
+
+        let row = focusBtn.parentElement;
+        if (!row.classList.contains('pomo-aux-row')) {
+            row = document.createElement('div');
+            row.className = 'pomo-aux-row';
+            focusBtn.parentElement.insertBefore(row, focusBtn);
+            row.appendChild(focusBtn);
+        }
+
+        let btn = document.getElementById('pomoNotifyBtn');
+        const supported = typeof window !== 'undefined' && 'Notification' in window;
+        const perm = supported ? Notification.permission : 'unsupported';
+
+        if (!supported || perm !== 'default') {
+            if (btn) btn.remove();
+            return;
+        }
+
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'pomoNotifyBtn';
+            btn.className = 'pomo-notify-btn';
+            btn.textContent = 'Enable alerts';
+            btn.setAttribute('aria-label', 'Enable session completion alerts');
+            btn.addEventListener('click', () => this.requestNotificationPermission(true));
+            row.appendChild(btn);
+        }
     },
 
     bindShortcuts() {
@@ -156,6 +273,7 @@ const Pomo = {
             tab.classList.toggle('active', active);
             tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+        this.updateModeIndicator(mode);
 
         const settings = State.data?.settings || {};
         const durations = {
@@ -340,12 +458,21 @@ const Pomo = {
         if (State.pomo.mode === 'focus') {
             State.pomo.count++;
             if (!Array.isArray(State.data.pomo)) State.data.pomo = [];
-            State.data.pomo.push({
+            const note = (State.pomo.intention || document.getElementById('pomoIntention')?.value || '').trim();
+            const entry = {
                 date: Utils.today(),
                 dur:  focusDur,
                 ts:   Date.now()
-            });
+            };
+            if (note) entry.note = note;
+            State.data.pomo.push(entry);
             State.data.totalFocusMinutes = (State.data.totalFocusMinutes || 0) + focusDur;
+
+            // Clear intention after logging completed focus session
+            State.pomo.intention = '';
+            const inp = document.getElementById('pomoIntention');
+            if (inp) inp.value = '';
+            this.syncFullscreenIntention();
 
             if (typeof Storage !== 'undefined') Storage.save();
             this.renderDots();
@@ -431,10 +558,25 @@ const Pomo = {
         if (typeof Sound !== 'undefined') Sound.click();
     },
 
-    requestNotificationPermission() {
-        if ('Notification' in window && Notification.permission === 'default') {
-            try { Notification.requestPermission().catch(() => {}); } catch (e) {}
+    requestNotificationPermission(userInitiated = false) {
+        if (!userInitiated) return;
+        if (!('Notification' in window) || Notification.permission !== 'default') {
+            this.initNotifyUI();
+            return;
         }
+        try {
+            const res = Notification.requestPermission();
+            if (res && typeof res.then === 'function') {
+                res.then(perm => {
+                    this.initNotifyUI();
+                    if (perm === 'granted' && typeof Toast !== 'undefined') {
+                        Toast.show('Session alerts enabled');
+                    }
+                }).catch(() => {});
+            } else {
+                this.initNotifyUI();
+            }
+        } catch (e) {}
     },
 
     sendNotification() {
@@ -446,8 +588,9 @@ const Pomo = {
                 long:  'Long break complete'
             };
             const focusDur = Number(State.data?.settings?.focusDur) || 25;
+            const lastNote = State.data?.pomo?.[State.data.pomo.length - 1]?.note;
             const body = State.pomo.mode === 'focus'
-                ? `Completed ${focusDur} minutes of focused work.`
+                ? (lastNote ? `Done (${focusDur}m): ${lastNote}` : `Completed ${focusDur} minutes of focused work.`)
                 : 'Ready to begin the next session.';
             new Notification(labels[State.pomo.mode] || 'Timer complete', {
                 body,

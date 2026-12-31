@@ -4,7 +4,10 @@
 ═══════════════════════════════════════════════════════════ */
 
 const Home = {
-    render() {
+    _skipAnim: false,
+
+    render(opts = {}) {
+        this._skipAnim = Boolean(opts.silent);
         this.renderGreeting();
         if (typeof Quotes !== 'undefined') Quotes.render();
 
@@ -214,9 +217,10 @@ const Home = {
             ? `<button type="button" class="home-more-tasks-link" data-action="nav-go" data-page="tasks">+${remaining} more in Tasks ${Icons.arrowRight(11)}</button>`
             : '';
 
+        const animClass = this._skipAnim ? '' : 'stagger-in';
         container.innerHTML = `
-            <div class="task-list-frame">
-                ${preview.map((t, i) => Tasks.taskHTML(t, i, { preview: true })).join('')}
+            <div class="task-list-frame ${animClass}" style="--stagger-i:3">
+                ${preview.map((t, i) => Tasks.taskHTML(t, i, { preview: true, animate: !this._skipAnim })).join('')}
             </div>
             ${moreHTML}`;
     },

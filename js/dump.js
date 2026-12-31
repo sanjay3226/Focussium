@@ -30,10 +30,11 @@ const Dump = {
         Toast.show('Note captured');
     },
 
-    render() {
+    render(opts = {}) {
         const container = document.getElementById('dumpsContainer');
         if (!container) return;
 
+        const animate = !opts.silent;
         this.updateMoodUI();
 
         const dumps = State.data.dumps || [];
@@ -56,8 +57,11 @@ const Dump = {
                   dt.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })
                 : '';
 
+            const enterClass = animate && i < 6 ? 'row-enter' : '';
+            const enterStyle = animate && i < 6 ? `style="--stagger-i:${i}"` : '';
+
             return `
-            <article class="dump-card" style="animation-delay:${Math.min(i, 8) * 0.025}s">
+            <article class="dump-card ${enterClass}" ${enterStyle}>
                 <div class="dump-card-text">${Utils.escape(d.text)}</div>
                 <div class="dump-card-footer">
                     <span class="dump-card-time">${time}</span>
@@ -138,9 +142,9 @@ const Dump = {
 
         State.data.dumps = State.data.dumps.filter(d => d.id !== id);
         Storage.save();
-        this.render();
-        if (typeof Tasks !== 'undefined') Tasks.render();
-        if (typeof Home !== 'undefined') Home.render();
+        this.render({ silent: true });
+        if (typeof Tasks !== 'undefined') Tasks.render({ silent: true });
+        if (typeof Home !== 'undefined') Home.render({ silent: true });
         if (typeof Nav !== 'undefined') Nav.updateBadges();
         Sound.success();
         Toast.show('Promoted to task');
@@ -149,7 +153,7 @@ const Dump = {
     remove(id) {
         State.data.dumps = (State.data.dumps || []).filter(d => d.id !== id);
         Storage.save();
-        this.render();
+        this.render({ silent: true });
         if (typeof Nav !== 'undefined') Nav.updateBadges();
         Sound.delete();
         Toast.show('Note removed');

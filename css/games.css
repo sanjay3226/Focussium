@@ -12,6 +12,7 @@
     background: var(--bg2);
     border: 1px solid var(--bd);
     border-radius: var(--radius-card, 12px);
+    box-shadow: var(--card-sheen, none), var(--shadow-card, none);
     padding: var(--sp-4, 16px) var(--sp-5, 20px);
     display: flex;
     align-items: center;
@@ -67,8 +68,10 @@
 }
 
 .games-hero-xp-val {
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-family: var(--font-serif, var(--font-sans));
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-size: 1.5rem;
+    font-weight: 500;
     color: var(--tx1);
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -100,14 +103,17 @@
     background: var(--bg2);
     border: 1px solid var(--bd);
     border-radius: var(--radius-card, 12px);
+    box-shadow: var(--card-sheen, none), var(--shadow-card, none);
     padding: var(--sp-4, 16px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
     position: relative;
-    transition: border-color var(--dur-fast, 120ms) var(--ease-out, ease),
-                background var(--dur-fast, 120ms) var(--ease-out, ease);
+    transition: border-color var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                background var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                transform var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1)),
+                box-shadow var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     min-height: 152px;
@@ -116,10 +122,12 @@
 .game-card:hover {
     border-color: var(--bdh);
     background: var(--bg3);
+    box-shadow: var(--card-sheen, none), var(--shadow-float, none);
 }
 
 .game-card:active {
     background: var(--bg4);
+    transform: scale(0.975);
 }
 
 .game-card:focus-visible {
@@ -387,7 +395,8 @@
 
 .breathe-phase-title {
     font-family: var(--font-serif, Georgia, serif);
-    font-size: 1.25rem;
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-size: 1.375rem;
     font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--tx1);
@@ -443,9 +452,12 @@
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: opacity var(--dur-fast, 120ms) var(--ease-out, ease),
-                background var(--dur-fast, 120ms) var(--ease-out, ease);
+    transition: opacity var(--dur-fast, 120ms) var(--spring-snappy, ease),
+                background var(--dur-fast, 120ms) var(--spring-snappy, ease),
+                transform var(--dur-fast, 120ms) var(--spring-snappy, cubic-bezier(0.22, 1, 0.36, 1));
 }
+
+.breathe-btn:active { transform: scale(0.96); }
 
 .breathe-btn:focus-visible {
     outline: 2px solid var(--ac);
@@ -550,7 +562,8 @@
 
 .challenge-card-text {
     font-family: var(--font-serif, Georgia, serif);
-    font-size: 1.125rem;
+    font-variation-settings: "SOFT" 80, "WONK" 0;
+    font-size: 1.1875rem;
     font-weight: 400;
     line-height: 1.5;
     color: var(--tx1);
@@ -938,6 +951,7 @@
     background: var(--bg2);
     border: 1px solid var(--bd);
     border-radius: var(--radius-card, 12px);
+    box-shadow: var(--card-sheen, none), var(--shadow-card, none);
     overflow: hidden;
     margin-top: var(--sp-3, 12px);
 }
