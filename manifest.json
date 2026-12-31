@@ -1,13 +1,13 @@
 {
-    "name": "Focussium — Deep Focus Productivity",
+    "name": "Focussium — Deep Focus",
     "short_name": "Focussium",
-    "description": "High-contrast offline-first PWA. Focus timer, tasks, habits & weekly vibe analytics.",
-    "version": "3.0.0",
+    "description": "Calm, offline-first focus workspace. Timer, tasks, habits, and quiet weekly review.",
+    "version": "4.0.0",
     "start_url": "./",
     "display": "standalone",
     "orientation": "portrait-primary",
-    "background_color": "#03040B",
-    "theme_color": "#03040B",
+    "background_color": "#0B0B0C",
+    "theme_color": "#0B0B0C",
     "scope": "./",
     "lang": "en",
     "categories": ["productivity", "utilities"],
@@ -19,21 +19,21 @@
         {
             "name": "Focus Timer",
             "short_name": "Focus",
-            "description": "Jump to pomodoro timer",
+            "description": "Jump to focus timer",
             "url": "./#focus",
             "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
         },
         {
             "name": "Add Task",
             "short_name": "Task",
-            "description": "Quickly add a task",
+            "description": "Open task list",
             "url": "./#tasks",
             "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
         },
         {
             "name": "Brain Dump",
             "short_name": "Dump",
-            "description": "Dump your thoughts",
+            "description": "Capture a quick note",
             "url": "./#dump",
             "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
         }

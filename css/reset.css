@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — RESET + BASE TYPOGRAPHY
+   FOCUSSIUM — RESET + BASE TYPOGRAPHY
+   Editorial clarity, tabular-nums precision, crisp focus rings
 ═══════════════════════════════════════════════════════════ */
 
 *,
@@ -15,17 +16,23 @@ html {
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
     height: 100%;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
     font-family: var(--font-sans);
-    height: 100%;
-    overflow: hidden;
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    height: 100%;
+    overflow: hidden;
     background: var(--bg0);
     color: var(--tx1);
-    transition: background .4s ease, color .4s ease;
+    transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
 /* ── Form elements ── */
@@ -34,6 +41,8 @@ textarea,
 button,
 select {
     font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
     border: none;
     outline: none;
     background: none;
@@ -45,8 +54,12 @@ button {
     user-select: none;
 }
 
-img {
+img,
+svg {
     display: block;
+}
+
+img {
     max-width: 100%;
 }
 
@@ -55,19 +68,47 @@ a {
     text-decoration: none;
 }
 
-/* ── Focus-visible (accessibility — only shows for keyboard nav) ── */
+/* ── Numeric & Mono Precision ── */
+.tabular-nums,
+time,
+kbd,
+code,
+.clock,
+#clock,
+.stat-value,
+.progress-percent,
+.progress-detail-value,
+.week-snapshot-score,
+.task-progress-kpi-text,
+.task-progress-kpi-pct,
+.tab-count,
+.stepper-value,
+.report-stat-val,
+.breakdown-bar-val,
+.habits-heatmap-rate,
+.habits-completion-val,
+.vibe-gauge-score {
+    font-variant-numeric: tabular-nums;
+}
+
+kbd,
+code,
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+/* ── Accessibility: crisp keyboard focus rings ── */
 :focus-visible {
     outline: 2px solid var(--ac);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
-/* Hide mouse focus rings */
 :focus:not(:focus-visible) {
     outline: none;
 }
 
-/* ── Scrollbars ── */
+/* ── Quiet thin scrollbars ── */
 ::-webkit-scrollbar {
     width: 4px;
     height: 4px;
@@ -78,22 +119,21 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(128, 128, 128, .22);
-    border-radius: 4px;
+    background: var(--bdh);
+    border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(128, 128, 128, .40);
+    background: var(--bds);
 }
 
-/* Firefox */
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(128,128,128,.22) transparent;
+    scrollbar-color: var(--bdh) transparent;
 }
 
 /* ── Selection ── */
 ::selection {
-    background: rgba(var(--acr), 0.30);
+    background: rgba(var(--acr), 0.24);
     color: var(--tx1);
 }

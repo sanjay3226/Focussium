@@ -1,13 +1,13 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-theme="dark" data-accent="neon">
+<html lang="en" data-theme="dark" data-accent="matcha">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes">
-    <meta name="description" content="Focussium 3.0 - High-contrast offline-first productivity PWA. Deep focus timer, tasks, brain dump, habits tracker and vibe analytics.">
+    <meta name="description" content="Focussium — Calm, offline-first focus workspace. Timer, tasks, habits, and quiet weekly review.">
     <meta name="keywords" content="productivity, pomodoro, focus timer, task manager, PWA, offline, habits">
     <meta name="color-scheme" content="dark light">
-    <title>Focussium - Deep Focus Productivity & Habits PWA</title>
+    <title>Focussium — Deep Focus</title>
 
     <!-- Localhost live dev cache unregister -->
     <script>
@@ -20,9 +20,9 @@
 
     <!-- PWA & Mobile Theme -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#D4AF37">
-    <meta name="theme-color" content="#03040B" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#F2F0ED" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B0B0C">
+    <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
 
     <!-- Mobile App Capable -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -40,39 +40,39 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sanjay3226.github.io/Focussium/">
     <meta property="og:site_name" content="Focussium">
-    <meta property="og:title" content="Focussium Ã¢â‚¬â€ Deep Focus Productivity & Habits PWA">
-    <meta property="og:description" content="Master your focus. High-contrast offline-first PWA with deep focus timer, task manager, habit streaks, focus mini-games, and vibe analytics.">
+    <meta property="og:title" content="Focussium — Deep Focus Workspace">
+    <meta property="og:description" content="Calm, offline-first PWA with focus timer, task manager, habit streaks, break exercises, and weekly review.">
     <meta property="og:image" content="https://sanjay3226.github.io/Focussium/og-image.png">
     <meta property="og:image:secure_url" content="https://sanjay3226.github.io/Focussium/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="675">
-    <meta property="og:image:alt" content="Focussium Ã¢â‚¬â€ Deep Focus Productivity PWA Banner">
+    <meta property="og:image:alt" content="Focussium — Deep Focus Workspace">
 
     <!-- Twitter / X / Discord Large Banner Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://sanjay3226.github.io/Focussium/">
-    <meta name="twitter:title" content="Focussium Ã¢â‚¬â€ Deep Focus Productivity & Habits PWA">
-    <meta name="twitter:description" content="Master your focus. High-contrast offline-first PWA with deep focus timer, task manager, habit streaks, focus mini-games, and vibe analytics.">
+    <meta name="twitter:title" content="Focussium — Deep Focus Workspace">
+    <meta name="twitter:description" content="Calm, offline-first PWA with focus timer, task manager, habit streaks, break exercises, and weekly review.">
     <meta name="twitter:image" content="https://sanjay3226.github.io/Focussium/og-image.png">
 
-    <!-- Fonts (DM Serif Display + Inter Hybrid) -->
+    <!-- Fonts (Newsreader + Instrument Sans + JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 
     <!-- CSS - modular (tokens first, then reset, then layout) -->
-    <link rel="stylesheet" href="css/tokens.css?v=347">
-    <link rel="stylesheet" href="css/reset.css?v=347">
-    <link rel="stylesheet" href="css/animations.css?v=347">
-    <link rel="stylesheet" href="css/layout.css?v=347">
-    <link rel="stylesheet" href="css/components.css?v=347">
-    <link rel="stylesheet" href="css/pages.css?v=347">
-    <link rel="stylesheet" href="css/modals.css?v=347">
-    <link rel="stylesheet" href="css/timer.css?v=347">
-    <link rel="stylesheet" href="css/charts.css?v=347">
-    <link rel="stylesheet" href="css/games.css?v=347">
-    <link rel="stylesheet" href="css/vibe-revamp.css?v=347">
+    <link rel="stylesheet" href="css/tokens.css?v=400">
+    <link rel="stylesheet" href="css/reset.css?v=400">
+    <link rel="stylesheet" href="css/animations.css?v=400">
+    <link rel="stylesheet" href="css/layout.css?v=400">
+    <link rel="stylesheet" href="css/components.css?v=400">
+    <link rel="stylesheet" href="css/pages.css?v=400">
+    <link rel="stylesheet" href="css/modals.css?v=400">
+    <link rel="stylesheet" href="css/timer.css?v=400">
+    <link rel="stylesheet" href="css/charts.css?v=400">
+    <link rel="stylesheet" href="css/games.css?v=400">
+    <link rel="stylesheet" href="css/vibe-revamp.css?v=400">
 </head>
 
 <body>
@@ -82,7 +82,7 @@
     <div class="ld-scr" id="loadingScreen">
         <img class="ld-logo" src="icon-512.png" alt="Focussium Logo">
         <div class="ld-title">Focussium</div>
-        <div class="ld-sub">Your zen productivity space</div>
+        <div class="ld-sub">Quiet focus workspace</div>
         <div class="ld-dots"><span></span><span></span><span></span></div>
     </div>
 
@@ -91,10 +91,9 @@
         <div class="login-card">
             <div class="login-badge-header">
                 <img class="login-logo" src="icon-512.png" alt="Focussium Logo">
-                <span class="login-version-pill">v3.0 Deep Focus</span>
             </div>
             <h1 class="login-title">Focussium</h1>
-            <p class="login-desc">Your <strong>zen sanctuary</strong> for deep work.<br>Built for brains that work differently.</p>
+            <p class="login-desc">A quiet space for deep work, tasks, and habits.</p>
 
             <div class="auth-box">
                 <button class="google-btn" id="googleBtn" data-action="auth-google">
@@ -106,8 +105,8 @@
             <div class="login-error" id="loginError"></div>
 
             <div class="login-footer-row">
-                <span class="login-footer-badge" id="loginBadgeLock"><span class="badge-icon" id="loginBadgeLockIcon"></span> Cloud Encrypted Sync</span>
-                <span class="login-footer-badge" id="loginBadgeZap"><span class="badge-icon" id="loginBadgeZapIcon"></span> Offline Mode</span>
+                <span class="login-footer-badge" id="loginBadgeLock"><span class="badge-icon" id="loginBadgeLockIcon"></span> Synced privately</span>
+                <span class="login-footer-badge" id="loginBadgeZap"><span class="badge-icon" id="loginBadgeZapIcon"></span> Works offline</span>
             </div>
         </div>
     </div>
@@ -119,41 +118,41 @@
                 <div class="onboard-hero-badge">
                     <img src="icon-512.png" alt="Focussium" class="onboard-logo-img">
                 </div>
-                <h2 class="onboard-title">Welcome to Focussium</h2>
-                <p class="onboard-desc">Your 30-second zen setup. Tailored for your unique rhythm.</p>
+                <h2 class="onboard-title">Focussium</h2>
+                <p class="onboard-desc">Quick setup — name, accent, and theme. Ready in seconds.</p>
                 <div class="onboard-feature-pills">
-                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat0"></span> Focus Timer</span>
-                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat1"></span> Task Manager</span>
-                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat2"></span> Brain Dump</span>
+                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat0"></span> Focus</span>
+                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat1"></span> Tasks</span>
+                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat2"></span> Dump</span>
                     <span class="feat-pill"><span class="pill-icon" id="onboardFeat3"></span> Habits</span>
-                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat4"></span> Vibe Analytics</span>
+                    <span class="feat-pill"><span class="pill-icon" id="onboardFeat4"></span> Review</span>
                 </div>
-                <button class="onboard-btn primary" data-action="onboard-next">Begin Setup &rarr;</button>
+                <button class="onboard-btn primary" data-action="onboard-next">Start</button>
             </div>
 
             <div class="onboard-step" data-step="1">
-                <div class="onboard-step-num">Step 1 of 3</div>
-                <h2 class="onboard-title">What should we call you?</h2>
-                <p class="onboard-desc">We'll use your name for greetings and vibe reports.</p>
-                <input class="onboard-input" id="onboardName" placeholder="Your first name..." maxlength="20" autocomplete="off">
+                <div class="onboard-step-num">1 / 3</div>
+                <h2 class="onboard-title">Your name</h2>
+                <p class="onboard-desc">Used for greetings and weekly summaries.</p>
+                <input class="onboard-input" id="onboardName" placeholder="First name" maxlength="20" autocomplete="off">
                 <div class="onboard-btn-group">
                     <button class="onboard-btn primary" data-action="onboard-next">Continue</button>
-                    <button class="onboard-skip" data-action="onboard-next">Skip for now</button>
+                    <button class="onboard-skip" data-action="onboard-next">Skip</button>
                 </div>
             </div>
 
             <div class="onboard-step" data-step="2">
-                <div class="onboard-step-num">Step 2 of 3</div>
-                <h2 class="onboard-title">Pick your accent vibe</h2>
-                <p class="onboard-desc">Choose a colour tone that calms your mind.</p>
+                <div class="onboard-step-num">2 / 3</div>
+                <h2 class="onboard-title">Accent color</h2>
+                <p class="onboard-desc">One muted accent for active states and progress.</p>
                 <div class="onboard-colors" id="onboardColors"></div>
                 <button class="onboard-btn primary" data-action="onboard-next">Continue</button>
             </div>
 
             <div class="onboard-step" data-step="3">
-                <div class="onboard-step-num">Step 3 of 3</div>
-                <h2 class="onboard-title">Light or Dark mode?</h2>
-                <p class="onboard-desc">Select your preferred space aesthetic.</p>
+                <div class="onboard-step-num">3 / 3</div>
+                <h2 class="onboard-title">Appearance</h2>
+                <p class="onboard-desc">Dark charcoal ink or warm alabaster paper.</p>
                 <div class="onboard-themes">
                     <button class="onboard-theme active" data-theme="dark" data-action="onboard-theme">
                         <span class="theme-icon" id="onboardThemeDark"></span> Dark
@@ -170,9 +169,9 @@
 
             <div class="onboard-step" data-step="4">
                 <div class="onboard-hero-badge final-badge" id="onboardFinalBadge"></div>
-                <h2 class="onboard-title">You're All Set!</h2>
-                <p class="onboard-desc">Your customised zen space is ready for deep flow.</p>
-                <button class="onboard-btn primary pulse" data-action="onboard-done">Enter Zen Space</button>
+                <h2 class="onboard-title">Ready</h2>
+                <p class="onboard-desc">Press Ctrl+K anytime to capture a task or jump views.</p>
+                <button class="onboard-btn primary" data-action="onboard-done">Open Focussium</button>
             </div>
 
             <div class="onboard-dots" id="onboardDots"></div>
@@ -200,8 +199,8 @@
                     </div>
                 </div>
                 <div class="header-right">
-                    <button class="header-btn" id="headerDumpBtn" data-action="nav-dump" title="Brain Dump"></button>
-                    <button class="header-btn" id="headerSettingsBtn" data-action="open-settings" title="Settings"></button>
+                    <button class="header-btn" id="headerDumpBtn" data-action="nav-dump" title="Brain Dump" aria-label="Brain Dump"></button>
+                    <button class="header-btn" id="headerSettingsBtn" data-action="open-settings" title="Settings" aria-label="Settings"></button>
                 </div>
             </div>
             <div class="clock-hero-wrap">
@@ -242,7 +241,7 @@
                             <defs>
                                 <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="var(--ac)"/>
-                                    <stop offset="100%" stop-color="var(--acl)"/>
+                                    <stop offset="100%" stop-color="var(--ac)"/>
                                 </linearGradient>
                             </defs>
                             <circle class="progress-ring-bg" cx="60" cy="60" r="52"/>
@@ -401,12 +400,11 @@
                             <defs>
                                 <linearGradient id="pomoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="var(--ac)"/>
-                                    <stop offset="100%" stop-color="var(--acl)"/>
+                                    <stop offset="100%" stop-color="var(--ac)"/>
                                 </linearGradient>
                             </defs>
                             <circle cx="140" cy="140" r="130" id="pomoRingCircle"/>
                         </svg>
-                        <div class="pomo-glow"></div>
                         <div class="pomo-inner">
                             <div class="pomo-time" id="pomoTime">25:00</div>
                             <div class="pomo-mode-label" id="pomoModeLabel">Focus Time</div>
@@ -495,7 +493,7 @@
                                 <defs>
                                     <linearGradient id="vibeGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                         <stop offset="0%" stop-color="var(--ac)"/>
-                                        <stop offset="100%" stop-color="var(--acl)"/>
+                                        <stop offset="100%" stop-color="var(--ac)"/>
                                     </linearGradient>
                                 </defs>
                                 <circle class="vibe-gauge-bg"   cx="70" cy="70" r="60"/>
@@ -659,15 +657,21 @@
         <!-- Fullscreen Focus Mode Overlay -->
         <div class="fullscreen-pomo" id="fullscreenPomo" role="dialog" aria-modal="true" aria-label="Fullscreen focus mode">
             <div class="fs-bg" id="fsBg"></div>
-            <button class="fs-close-btn" data-action="pomo-exit-fullscreen" title="Exit Focus Mode">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6L18 18"/><path d="M18 6L6 18"/></svg>
+            <button class="fs-close-btn" data-action="pomo-exit-fullscreen" id="fsCloseBtn" title="Exit Focus Mode" aria-label="Exit Focus Mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
             <div class="fs-time" id="fsTime">25:00</div>
             <div class="fs-label" id="fsLabel">Focus Time</div>
             <div class="fs-controls">
-                <button class="pomo-ctrl-btn secondary" data-action="pomo-reset" style="width:44px;height:44px;" id="fsResetBtn"></button>
-                <button class="pomo-ctrl-btn primary" data-action="pomo-toggle" style="width:64px;height:64px;" id="fsPlayBtn"></button>
-                <button class="pomo-ctrl-btn secondary" data-action="pomo-skip" style="width:44px;height:44px;" id="fsSkipBtn"></button>
+                <button class="pomo-ctrl-btn secondary" data-action="pomo-reset" id="fsResetBtn" aria-label="Reset timer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+                <button class="pomo-ctrl-btn primary" data-action="pomo-toggle" id="fsPlayBtn" aria-label="Start or pause timer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><polygon points="6,4 20,12 6,20"/></svg>
+                </button>
+                <button class="pomo-ctrl-btn secondary" data-action="pomo-skip" id="fsSkipBtn" aria-label="Skip session">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
             </div>
         </div>
 
@@ -809,7 +813,7 @@
                     <div class="settings-row-left">
                         <div class="settings-row-icon" id="settingsAccentIcon"></div>
                         <div class="settings-row-text">
-                            <h4>Accent Color</h4><p>Pick your vibe</p>
+                            <h4>Accent Color</h4><p>Muted single-accent palette</p>
                         </div>
                     </div>
                     <div class="accent-buttons" id="accentButtons"></div>
@@ -820,8 +824,8 @@
                         </div>
                         <div class="custom-color-input-row">
                             <span class="custom-color-hash">#</span>
-                            <input type="text"  class="custom-color-input"  id="customHexInput"    placeholder="FF5733" maxlength="6" autocomplete="off" spellcheck="false">
-                            <input type="color" class="custom-color-native" id="customColorNative" value="#00cfeb" title="Pick from palette">
+                            <input type="text"  class="custom-color-input"  id="customHexInput"    placeholder="8FB080" maxlength="6" autocomplete="off" spellcheck="false">
+                            <input type="color" class="custom-color-native" id="customColorNative" value="#8FB080" title="Pick custom color">
                             <button class="custom-color-apply" id="customColorApply" data-action="settings-apply-custom-color">Apply</button>
                         </div>
                     </div>
@@ -831,7 +835,7 @@
                     <div class="settings-row-left">
                         <div class="settings-row-icon" id="settingsAvatarIcon"></div>
                         <div class="settings-row-text">
-                            <h4>Profile Avatar</h4><p>Choose your identity</p>
+                            <h4>Avatar</h4><p>Display icon or photo</p>
                         </div>
                     </div>
                     <div class="avatar-buttons" id="avatarButtons"></div>
@@ -967,41 +971,22 @@
         </div>
     </div>
 
-    <!-- Fullscreen Pomodoro -->
-    <div class="fullscreen-pomo" id="fullscreenPomo">
-        <div class="fs-bg" id="fsBg"></div>
-        <button class="fs-close-btn" data-action="pomo-exit-fullscreen" id="fsCloseBtn" title="Exit Focus Mode">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <div class="fs-time" id="fsTime">25:00</div>
-        <div class="fs-label" id="fsLabel">Focus Time</div>
-        <div class="fs-controls">
-            <button class="pomo-ctrl-btn secondary" data-action="pomo-reset" id="fsResetBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            </button>
-            <button class="pomo-ctrl-btn primary" data-action="pomo-toggle" id="fsPlayBtn">
-                <svg viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px;"><polygon points="5,3 19,12 5,21"/></svg>
-            </button>
-            <button class="pomo-ctrl-btn secondary" data-action="pomo-skip" id="fsSkipBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-            </button>
-        </div>
-    </div>
-
     <!-- Command Glass (Ctrl+K) -->
-    <div class="cmd-glass" id="cmdGlass" role="dialog" aria-modal="true" aria-label="Quick add">
+    <div class="cmd-glass" id="cmdGlass" role="dialog" aria-modal="true" aria-label="Command palette">
         <div class="cmd-glass-bg" data-action="cmdglass-close"></div>
         <div class="cmd-card">
             <div class="cmd-header">
                 <span class="cmd-icon" id="cmdIcon"></span>
-                <span class="cmd-title">Quick Add</span>
+                <span class="cmd-title">Quick Command</span>
                 <span class="cmd-badge">Ctrl+K</span>
             </div>
             <input type="text" class="cmd-input" id="cmdInput"
-                   placeholder='Task, or "dump <text>"...'
-                   aria-label="Quick action input">
+                   placeholder='Add task, "dump <note>", or jump to a view…'
+                   aria-label="Quick command input"
+                   autocomplete="off">
+            <div class="cmd-results" id="cmdResults" role="listbox" aria-label="Suggestions"></div>
             <div class="cmd-footer">
-                <span class="cmd-hint">Press <strong>Enter</strong> to save &bull; <strong>Esc</strong> to cancel</span>
+                <span class="cmd-hint"><strong>&uarr;&darr;</strong> navigate &bull; <strong>Enter</strong> run &bull; <strong>Esc</strong> close</span>
             </div>
         </div>
     </div>
@@ -1015,7 +1000,6 @@
     <!-- Level Up Modal -->
     <div class="modal level-up-modal" id="levelUpModal" role="dialog" aria-modal="true" aria-label="Level Up">
         <div class="level-up-card">
-            <div class="level-up-glow"></div>
             <div class="level-up-ribbon">LEVEL UP</div>
             <div class="level-up-badge-wrapper">
                 <div class="level-up-badge" id="levelUpBadgeVal">1</div>
@@ -1033,7 +1017,7 @@
             <div class="modal-handle"></div>
             <button class="account-close-btn" data-action="export-close" title="Close"><span id="closeExportModalIcon"></span></button>
             <div class="modal-title">Export Studio</div>
-            <p class="export-studio-sub">Shareable Infographic Card & High-DPI Document</p>
+            <p class="export-studio-sub">Shareable summary card &amp; high-DPI document</p>
 
             <!-- Infographic Preview Container -->
             <div class="export-preview-wrapper" id="exportPreviewWrapper">
@@ -1102,38 +1086,38 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
 
     <!-- Core utilities (no dependencies) -->
-    <script src="js/icons.js?v=347"></script>
-    <script src="js/sounds.js?v=347"></script>
-    <script src="js/firebase-config.js?v=347"></script>
-    <script src="js/config.js?v=347"></script>
-    <script src="js/state.js?v=347"></script>
-    <script src="js/utils.js?v=347"></script>
-    <script src="js/storage.js?v=347"></script>
-    <script src="js/theme.js?v=347"></script>
-    <script src="js/toast.js?v=347"></script>
+    <script src="js/icons.js?v=400"></script>
+    <script src="js/sounds.js?v=400"></script>
+    <script src="js/firebase-config.js?v=400"></script>
+    <script src="js/config.js?v=400"></script>
+    <script src="js/state.js?v=400"></script>
+    <script src="js/utils.js?v=400"></script>
+    <script src="js/storage.js?v=400"></script>
+    <script src="js/theme.js?v=400"></script>
+    <script src="js/toast.js?v=400"></script>
 
     <!-- Features (depend on core) -->
-    <script src="js/auth.js?v=347"></script>
-    <script src="js/router.js?v=347"></script>
-    <script src="js/clock.js?v=347"></script>
-    <script src="js/confetti.js?v=347"></script>
-    <script src="js/quotes.js?v=347"></script>
-    <script src="js/level.js?v=347"></script>
-    <script src="js/tasks.js?v=347"></script>
-    <script src="js/dump.js?v=347"></script>
-    <script src="js/pomo.js?v=347"></script>
-    <script src="js/habits.js?v=347"></script>
-    <script src="js/home.js?v=347"></script>
-    <script src="js/report.js?v=347"></script>
-    <script src="js/account.js?v=347"></script>
-    <script src="js/settings.js?v=347"></script>
-    <script src="js/onboard.js?v=347"></script>
-    <script src="js/command-glass.js?v=347"></script>
-    <script src="js/games.js?v=347"></script>
-    <script src="js/smooth-scroll.js?v=347"></script>
+    <script src="js/auth.js?v=400"></script>
+    <script src="js/router.js?v=400"></script>
+    <script src="js/clock.js?v=400"></script>
+    <script src="js/confetti.js?v=400"></script>
+    <script src="js/quotes.js?v=400"></script>
+    <script src="js/level.js?v=400"></script>
+    <script src="js/tasks.js?v=400"></script>
+    <script src="js/dump.js?v=400"></script>
+    <script src="js/pomo.js?v=400"></script>
+    <script src="js/habits.js?v=400"></script>
+    <script src="js/home.js?v=400"></script>
+    <script src="js/report.js?v=400"></script>
+    <script src="js/account.js?v=400"></script>
+    <script src="js/settings.js?v=400"></script>
+    <script src="js/onboard.js?v=400"></script>
+    <script src="js/command-glass.js?v=400"></script>
+    <script src="js/games.js?v=400"></script>
+    <script src="js/smooth-scroll.js?v=400"></script>
 
     <!-- Boot (last - all modules must be defined first) -->
-    <script src="js/app.js?v=347"></script>
+    <script src="js/app.js?v=400"></script>
 
     <!-- Global data-action event bus (replaces all inline onclick) -->
     <script>
@@ -1182,9 +1166,6 @@
         if (action === 'tasks-submit')            { Tasks.submitTask(); return; }
         if (action === 'tasks-delete-from-modal') { Tasks.deleteFromModal(); return; }
         if (action === 'tasks-add-subtask')       { Tasks.addTempSubtask(); return; }
-
-        /* Habits */
-        /* Habits */
 
         /* Dump */
         if (action === 'dump-add')   { Dump.add(); return; }

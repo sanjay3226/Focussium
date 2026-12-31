@@ -47,12 +47,16 @@ const Settings = {
         const container = document.getElementById('accentButtons');
         if (!container) return;
 
-        container.innerHTML = ACCENTS.map(a => {
+        const palette = (typeof Theme !== 'undefined' && Theme.getCuratedAccents)
+            ? Theme.getCuratedAccents()
+            : ACCENTS;
+
+        container.innerHTML = palette.map(a => {
             const isActive = State.data.settings.accent === a.id;
-            return `<div class="accent-btn ${isActive ? 'active' : ''}"
+            return `<button type="button" class="accent-btn ${isActive ? 'active' : ''}"
                  style="background:${a.c}"
                  data-action="set-accent" data-accent="${a.id}"
-                 title="${a.n}"></div>`;
+                 title="${a.n}" aria-label="${a.n}" aria-pressed="${isActive}"></button>`;
         }).join('');
 
         const picker   = document.getElementById('customColorPicker');
@@ -150,7 +154,7 @@ const Settings = {
         Storage.save();
         this.renderSoundPalette();
         Sound.toggle();
-        Toast.show(`Sound Vibe: ${palette === 'retro' ? 'Retro Synth' : 'Zen Chimes'}`);
+        Toast.show(`Sound palette: ${palette === 'retro' ? 'Retro Synth' : 'Zen Chimes'}`);
     },
 
     /* ─── TIMER ADJUST ─── */
@@ -235,7 +239,7 @@ const Settings = {
                 Storage.save();
                 this.renderAvatars();
                 Sound.success();
-                Toast.show('Custom photo saved!');
+                Toast.show('Avatar saved');
             };
             img.src = e.target.result;
         };

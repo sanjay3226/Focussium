@@ -1,8 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.2 — FOCUS GAMES MODULE (REVAMPED)
-   5 mindful recharge mini-games:
-   Box Breathing, Focus Micro-Cards, Reaction Reflex,
-   Zen Sand Garden, Memory Sequence (NEW)
+   FOCUSSIUM — BREAK EXERCISES (GAMES)
+   Calm, minimal break resets: Box Breathing, Micro-Prompts,
+   Reaction Reflex, Zen Sand Garden, Memory Sequence
    ═══════════════════════════════════════════════════════════ */
 
 const Games = {
@@ -12,59 +11,59 @@ const Games = {
         {
             id: 'breathe',
             name: 'Box Breathing',
-            desc: '4-4-6-2 rhythmic cycle to reset your nervous system and calm your mind.',
-            sparks: '+5 Sparks / cycle',
+            desc: '4-4-6-2 paced cycle to lower heart rate and reset attention.',
+            sparks: '+5 / cycle',
             icon: 'lungs',
             badge: 'Calm',
-            type: 'Wellness'
+            type: 'Breath'
         },
         {
             id: 'challenges',
-            name: 'Focus Micro-Cards',
-            desc: 'Mindful reflections and intention prompts engineered for productive breaks.',
-            sparks: '+3 Sparks / card',
+            name: 'Break Prompts',
+            desc: 'Short reflection prompts for quiet off-screen pauses.',
+            sparks: '+3 / prompt',
             icon: 'cards',
             badge: 'Clarity',
-            type: 'Mindset'
+            type: 'Reflect'
         },
         {
             id: 'reflex',
             name: 'Reaction Reflex',
-            desc: '10-round target reaction test to sharpen mental speed and attention.',
-            sparks: 'Up to +15 Sparks',
+            desc: '10-round target test to measure reaction speed in ms.',
+            sparks: '+5–15 / run',
             icon: 'target',
             badge: 'Speed',
-            type: 'Sharpness'
+            type: 'Alertness'
         },
         {
             id: 'zen',
             name: 'Zen Sand Garden',
-            desc: 'Draw soothing raked patterns on a responsive sand canvas. Pure stillness.',
-            sparks: '+2 Sparks / min',
+            desc: 'Trace slow raked lines across a quiet sand surface.',
+            sparks: '+2 / min',
             icon: 'garden',
-            badge: 'Relax',
-            type: 'Flow'
+            badge: 'Stillness',
+            type: 'Calm'
         },
         {
             id: 'memory',
             name: 'Memory Sequence',
-            desc: 'Watch the glowing pattern and repeat it. Trains focus and working memory.',
-            sparks: '+5 Sparks / round',
+            desc: 'Observe and repeat expanding patterns to train working memory.',
+            sparks: '+level / round',
             icon: 'brain',
             badge: 'Memory',
-            type: 'Cognition'
+            type: 'Recall'
         }
     ],
 
     getZenStatus(sparks) {
-        if (sparks >= 300) return `${Icons.zap(12)}<span>Flow Master</span>`;
-        if (sparks >= 150) return `${Icons.meditate(12)}<span>Zen Master</span>`;
-        if (sparks >= 75)  return `${Icons.spark(12)}<span>Deep Zen</span>`;
-        if (sparks >= 25)  return `${Icons.seedling(12)}<span>Mindful Flow</span>`;
+        if (sparks >= 300) return `${Icons.target(12)}<span>Steady</span>`;
+        if (sparks >= 150) return `${Icons.meditate(12)}<span>Composed</span>`;
+        if (sparks >= 75)  return `${Icons.lotus(12)}<span>Grounded</span>`;
+        if (sparks >= 25)  return `${Icons.seedling(12)}<span>Warming Up</span>`;
         return `${Icons.lotus(12)}<span>Centered</span>`;
     },
 
-    awardSparks(amount, reason = 'Focus Game') {
+    awardSparks(amount, reason = 'Break Exercise') {
         if (!amount || amount <= 0) return;
         if (!State.data.games) State.data.games = {};
         State.data.games.sparks     = (State.data.games.sparks     || 0) + amount;
@@ -72,7 +71,7 @@ const Games = {
         State.data.games.totalPlayed= (State.data.games.totalPlayed|| 0) + 1;
         Storage.save();
         this.updateArenaSparks();
-        if (window.Toast) Toast.show(`+${amount} Sparks from ${reason}!`);
+        if (window.Toast) Toast.show(`+${amount} Sparks · ${reason}`);
         if (window.Sound) Sound.success();
     },
 
@@ -98,8 +97,8 @@ const Games = {
                 <div class="games-hero-card">
                     <div class="games-hero-info">
                         <div class="games-zen-status-chip">${zenStatus}</div>
-                        <h3>Focus Recharge Lounge</h3>
-                        <p>Sharpen reflexes, build memory, or find stillness during Pomodoro breaks.</p>
+                        <h3>Break Exercises</h3>
+                        <p>Quiet resets between focus blocks — breath, recall, or stillness.</p>
                     </div>
                     <div class="games-hero-badge">
                         <span class="games-hero-xp-val">${totalSparks}</span>
@@ -109,10 +108,10 @@ const Games = {
 
                 <div class="games-library-grid">
                     ${this.gamesList.map(g => `
-                        <div class="game-card" data-action="launch-game" data-game="${g.id}">
+                        <div class="game-card" data-action="launch-game" data-game="${g.id}" tabindex="0" role="button" aria-label="Start ${g.name}">
                             <div class="game-card-top">
                                 <div class="game-card-icon">
-                                    ${Icons[g.icon] ? Icons[g.icon](22) : Icons.gamepad ? Icons.gamepad(22) : ''}
+                                    ${Icons[g.icon] ? Icons[g.icon](18) : Icons.gamepad ? Icons.gamepad(18) : ''}
                                 </div>
                                 <div class="game-card-badge-row">
                                     <span class="game-card-xp">${g.sparks}</span>
@@ -122,7 +121,7 @@ const Games = {
                             <div class="game-card-title">${g.name}</div>
                             <div class="game-card-desc">${g.desc}</div>
                             <button class="game-card-btn" data-action="launch-game" data-game="${g.id}">
-                                <span>Play</span>
+                                <span>Start</span>
                                 ${Icons.arrowRight ? Icons.arrowRight(12) : '→'}
                             </button>
                         </div>
@@ -131,8 +130,8 @@ const Games = {
 
                 <div class="games-stats-summary">
                     <div class="games-stats-header">
-                        ${Icons.trophy ? Icons.trophy(16) : ''}
-                        <span>Your Mindful Records</span>
+                        ${Icons.chart ? Icons.chart(14) : ''}
+                        <span>Records</span>
                     </div>
                     <div class="games-stats-row">
                         <div class="games-stat-box">
@@ -145,11 +144,11 @@ const Games = {
                         </div>
                         <div class="games-stat-box">
                             <div class="games-stat-val">${zenMinutes}m</div>
-                            <div class="games-stat-lbl">Zen Time</div>
+                            <div class="games-stat-lbl">Garden</div>
                         </div>
                         <div class="games-stat-box">
                             <div class="games-stat-val">${bestMemory > 0 ? 'Lv ' + bestMemory : '—'}</div>
-                            <div class="games-stat-lbl">Memory Best</div>
+                            <div class="games-stat-lbl">Memory</div>
                         </div>
                     </div>
                 </div>
@@ -240,20 +239,20 @@ const Games = {
                             <span class="breathe-phase-timer" id="breatheTimer">16s total</span>
                         </div>
                     </div>
-                    <div style="font-size:0.72rem; color:var(--tx4); margin-bottom:18px; min-height:18px; font-style:italic;" id="breatheHint">Press start to begin your calm session</div>
+                    <div class="breathe-hint" id="breatheHint">4s inhale · 4s hold · 6s exhale · 2s rest</div>
 
                     <div class="breathe-stats">
                         <div class="breathe-stat-chip">
                             Cycles: <strong id="breatheCycleCount">0</strong>
                         </div>
                         <div class="breathe-stat-chip">
-                            Reward: <strong>+5 Sparks</strong> / cycle
+                            <strong>+5</strong> / cycle
                         </div>
                     </div>
 
                     <div class="breathe-controls">
                         <button class="breathe-btn primary" data-action="breathe-toggle" id="breatheBtn">
-                            Start Breathing
+                            Start
                         </button>
                     </div>
                 </div>
@@ -291,7 +290,6 @@ const Games = {
             const phaseEl = document.getElementById('breathePhase');
             const timerEl = document.getElementById('breatheTimer');
             const ballEl  = document.getElementById('breatheBall');
-            const glowEl  = document.getElementById('breatheGlow');
             const progEl  = document.getElementById('breatheProg');
             const hintEl  = document.getElementById('breatheHint');
 
@@ -299,13 +297,7 @@ const Games = {
             if (hintEl)  hintEl.textContent  = p.hint;
             if (ballEl) {
                 ballEl.style.transform = `scale(${p.scale})`;
-                ballEl.style.boxShadow = p.scale > 1
-                    ? '0 0 50px rgba(var(--acr), 0.65), 0 0 100px rgba(var(--acr), 0.25)'
-                    : '0 0 30px rgba(var(--acr), 0.35)';
-            }
-            if (glowEl) {
-                glowEl.style.transform = `scale(${p.scale * 1.1})`;
-                glowEl.style.opacity   = p.scale > 1 ? '0.85' : '0.25';
+                ballEl.style.borderColor = p.scale > 1 ? 'var(--ac)' : 'var(--bdh)';
             }
             if (window.Sound) Sound.click();
 
@@ -389,15 +381,13 @@ const Games = {
             container.innerHTML = `
                 <div class="challenge-wrap">
                     <div class="challenge-streak-bar">
-                        ${Icons.fire ? Icons.fire(16) : Icons.spark(16)}
-                        <span id="cardStreakLbl">Streak: ${this.streak} card${this.streak !== 1 ? 's' : ''} completed</span>
+                        <span id="cardStreakLbl">Completed: ${this.streak}</span>
                     </div>
 
                     <div class="challenge-card-perspective">
                         <div class="challenge-card-inner" id="challengeCard">
                             <div class="challenge-card-front">
                                 <span class="challenge-card-badge">
-                                    ${Icons.spark ? Icons.spark(12) : ''}
                                     ${category}
                                 </span>
                                 <div class="challenge-card-text" id="challengeCardText">
@@ -408,19 +398,19 @@ const Games = {
                                 </div>
                             </div>
                             <div class="challenge-card-back">
-                                <div class="challenge-card-badge">${Icons.check ? Icons.check(12) : ''} <span>Completed!</span></div>
-                                <div class="challenge-card-text" style="color: var(--ac); font-size: 1.25rem;">
+                                <div class="challenge-card-badge">${Icons.check ? Icons.check(12) : ''} <span>Done</span></div>
+                                <div class="challenge-card-text" style="color: var(--ac); font-size: 1.125rem; font-family: var(--font-mono, var(--font-sans));">
                                     +3 Sparks
                                 </div>
-                                <div style="font-size:0.72rem; color:var(--tx3);">Focus restored. Next card loading...</div>
+                                <div style="font-size:0.75rem; color:var(--tx3);">Next prompt ready shortly.</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="challenge-card-actions">
                         <button class="challenge-act-btn done" data-action="challenge-complete">
-                            ${Icons.check ? Icons.check(16) : ''}
-                            <span>Done (+3 XP)</span>
+                            ${Icons.check ? Icons.check(14) : ''}
+                            <span>Done (+3)</span>
                         </button>
                         <button class="challenge-act-btn skip" data-action="challenge-skip">
                             <span>Next</span>
@@ -440,8 +430,8 @@ const Games = {
                 if (cardInner) cardInner.classList.remove('flipped');
                 this.next();
                 const streakLbl = document.getElementById('cardStreakLbl');
-                if (streakLbl) streakLbl.textContent = `Streak: ${this.streak} card${this.streak !== 1 ? 's' : ''} completed`;
-            }, 1100);
+                if (streakLbl) streakLbl.textContent = `Completed: ${this.streak}`;
+            }, 950);
         },
 
         next() {
@@ -502,15 +492,15 @@ const Games = {
 
                     <div class="reflex-board ready" id="reflexBoard" data-action="reflex-board-tap">
                         <div class="reflex-board-message" id="reflexMsg">
-                            <p>Tap anywhere to start</p>
-                            <span class="reflex-sub">Hit the glowing target as fast as possible!</span>
+                            <p>Ready</p>
+                            <span class="reflex-sub">Tap the target as soon as it appears.</span>
                         </div>
                         <div class="reflex-target-dot" id="reflexDot" data-action="reflex-target-tap">
-                            ${Icons.target ? Icons.target(24) : '●'}
+                            ${Icons.target ? Icons.target(20) : '●'}
                         </div>
                     </div>
 
-                    <button class="breathe-btn primary" id="reflexActionBtn" data-action="reflex-start-round" style="margin-top:4px;">
+                    <button class="breathe-btn primary" id="reflexActionBtn" data-action="reflex-start-round">
                         Start Round 1
                     </button>
                 </div>
@@ -589,7 +579,7 @@ const Games = {
 
             if (this.round < this.maxRounds) {
                 this.gameState = 'ready';
-                if (msg) msg.innerHTML = `<p style="color:var(--ac);font-size:1rem;font-weight:800;">${elapsed}ms!</p><span class="reflex-sub">Tap below for next round</span>`;
+                if (msg) msg.innerHTML = `<p style="color:var(--tx1);font-size:1.125rem;font-weight:600;font-variant-numeric:tabular-nums;">${elapsed} ms</p><span class="reflex-sub">Press below for round ${this.round + 1}</span>`;
                 if (btn) { btn.disabled = false; btn.textContent = `Round ${this.round + 1}`; }
             } else {
                 this.finishGame();
@@ -614,11 +604,10 @@ const Games = {
             else if (avg < 350) sparksReward = 12;
             else if (avg < 450) sparksReward = 10;
 
-            let rating = 'Good';
-            let ratingIcon = Icons.check ? Icons.check(18) : '';
-            if (avg < 250)      { rating = 'Lightning'; ratingIcon = Icons.zap ? Icons.zap(18) : ''; }
-            else if (avg < 350) { rating = 'Fast';      ratingIcon = Icons.fire ? Icons.fire(18) : ''; }
-            else if (avg < 450) { rating = 'Solid';     ratingIcon = Icons.check ? Icons.check(18) : ''; }
+            let rating = 'Steady';
+            if (avg < 250)      rating = 'Sharp';
+            else if (avg < 350) rating = 'Quick';
+            else if (avg < 450) rating = 'Solid';
 
             Games.awardSparks(sparksReward, 'Reaction Reflex');
 
@@ -627,9 +616,8 @@ const Games = {
 
             if (msg) {
                 msg.innerHTML = `
-                    <h3 style="color:var(--ac);margin-bottom:6px;font-size:1.1rem;display:flex;align-items:center;justify-content:center;gap:6px;">${ratingIcon} <span>${rating} Reflexes!</span></h3>
-                    <p style="margin:3px 0;font-weight:700;">Avg: ${avg}ms · Best: ${best}ms</p>
-                    <span style="font-size:0.75rem;color:var(--ac);font-weight:800;">+${sparksReward} Sparks Earned!</span>
+                    <h3 style="color:var(--tx1);margin:0 0 4px;font-size:1.05rem;font-weight:600;">${rating} · ${avg} ms avg</h3>
+                    <p style="margin:0;color:var(--tx3);font-size:0.8125rem;font-variant-numeric:tabular-nums;">Best ${best} ms · +${sparksReward} Sparks</p>
                 `;
             }
             if (btn) {
@@ -716,11 +704,11 @@ const Games = {
             const w = this.canvas.width  / (window.devicePixelRatio || 1);
             const h = this.canvas.height / (window.devicePixelRatio || 1);
             const style = getComputedStyle(document.documentElement);
-            const bg2   = style.getPropertyValue('--bg2').trim() || '#161616';
+            const bg2   = style.getPropertyValue('--bg2').trim() || '#17171A';
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             this.ctx.fillStyle = bg2;
             this.ctx.fillRect(0, 0, w, h);
-            // Subtle sand grain texture
-            this.ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+            this.ctx.fillStyle = isLight ? 'rgba(24, 23, 21, 0.03)' : 'rgba(244, 243, 239, 0.025)';
             for (let i = 0; i < 600; i++) {
                 this.ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
             }
@@ -731,6 +719,8 @@ const Games = {
             const btn = document.getElementById('zenBrushToggle');
             if (btn) btn.textContent = this.brushSize === 3 ? 'Fine Rake' : 'Wide Rake';
         },
+
+        _onEndDraw: null,
 
         attachEvents() {
             const canvas = this.canvas;
@@ -761,6 +751,7 @@ const Games = {
             };
 
             const endDraw = () => { this.isDrawing = false; };
+            this._onEndDraw = endDraw;
 
             canvas.addEventListener('mousedown',  startDraw);
             canvas.addEventListener('mousemove',  moveDraw);
@@ -774,14 +765,14 @@ const Games = {
             if (!this.ctx) return;
             const spacing = this.brushSize === 3 ? 6 : 10;
             const tines   = this.brushSize === 3 ? 3 : 5;
-            const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#22c55e';
+            const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#8FB080';
             const offsets = Array.from({ length: tines }, (_, i) => (i - Math.floor(tines / 2)) * spacing);
 
             offsets.forEach(offset => {
                 this.ctx.beginPath();
                 this.ctx.strokeStyle = ac;
-                this.ctx.globalAlpha = 0.4;
-                this.ctx.lineWidth   = 2;
+                this.ctx.globalAlpha = 0.38;
+                this.ctx.lineWidth   = 1.5;
                 this.ctx.lineCap     = 'round';
                 this.ctx.lineJoin    = 'round';
                 this.ctx.moveTo(x1 + offset, y1);
@@ -791,7 +782,14 @@ const Games = {
             this.ctx.globalAlpha = 1.0;
         },
 
-        destroy() { clearInterval(this.minuteTimerId); }
+        destroy() {
+            clearInterval(this.minuteTimerId);
+            if (this._onEndDraw) {
+                window.removeEventListener('mouseup', this._onEndDraw);
+                window.removeEventListener('touchend', this._onEndDraw);
+                this._onEndDraw = null;
+            }
+        }
     },
 
     /* ═══════════════════════════════════════════════════════════
@@ -806,7 +804,7 @@ const Games = {
         maxLevel:       0,
         isWatching:     false,
         isInputting:    false,
-        timerId:        null,
+        timerIds:       [],
         icons:          ['ocean','fire','seedling','star','moon','gem','flower','target','zap'],
 
         init(container) {
@@ -889,20 +887,24 @@ const Games = {
         },
 
         playSequence() {
+            this.timerIds.forEach(clearTimeout);
+            this.timerIds = [];
             let delay = 400;
             this.sequence.forEach((cellIdx, i) => {
-                this.timerId = setTimeout(() => {
-                    this.flashCell(cellIdx, 500);
+                const id = setTimeout(() => {
+                    this.flashCell(cellIdx, 480);
                     if (i === this.sequence.length - 1) {
-                        setTimeout(() => {
+                        const doneId = setTimeout(() => {
                             this.isWatching  = false;
                             this.isInputting = true;
                             this.lockCells(false);
                             const status = document.getElementById('memStatus');
-                            if (status) { status.textContent = `Your turn! Tap the sequence (${this.sequence.length} steps)`; status.className = 'memory-status-msg'; }
-                        }, 700);
+                            if (status) { status.textContent = `Repeat the sequence (${this.sequence.length})`; status.className = 'memory-status-msg'; }
+                        }, 650);
+                        this.timerIds.push(doneId);
                     }
-                }, delay + i * 700);
+                }, delay + i * 680);
+                this.timerIds.push(id);
             });
         },
 
@@ -961,13 +963,14 @@ const Games = {
                 const finalLevel = this.level;
                 const status     = document.getElementById('memStatus');
                 const btn        = document.getElementById('memStartBtn');
-                if (status) { status.textContent = `Oops! Reached Level ${finalLevel}. Play again!`; status.className = 'memory-status-msg wrong-msg'; }
+                if (status) { status.textContent = `Ended at level ${finalLevel}.`; status.className = 'memory-status-msg wrong-msg'; }
                 if (btn)    { btn.disabled = false; btn.textContent = 'Play Again'; btn.dataset.action = 'memory-start'; }
             }
         },
 
         destroy() {
-            clearTimeout(this.timerId);
+            this.timerIds.forEach(clearTimeout);
+            this.timerIds    = [];
             this.isWatching  = false;
             this.isInputting = false;
         }
@@ -1011,4 +1014,13 @@ document.addEventListener('click', (e) => {
         const idx = parseInt(el.dataset.idx, 10);
         if (!isNaN(idx)) Games.memory.handleTap(idx);
     }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.game-card[data-action="launch-game"]');
+    if (!card || e.target.closest('button')) return;
+    e.preventDefault();
+    const gameId = card.dataset.game;
+    if (gameId) Games.launchGame(gameId);
 });

@@ -39,7 +39,7 @@ const Nav = {
         if (page === 'dump')   Dump.render();
         if (page === 'report') Report.render();
         if (page === 'habits') Habits.render(); // v3.0 NEW
-        if (page === 'focus')  Pomo.initAmbientUI();
+        if (page === 'focus' && typeof Pomo !== 'undefined')  Pomo.initAmbientUI();
         if (page === 'games' && window.Games)  Games.render();
 
         this.updateBadges();

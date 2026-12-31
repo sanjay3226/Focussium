@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — ONBOARDING MODULE
-   Welcome flow — 5-step first-run experience
+   FOCUSSIUM — ONBOARDING MODULE
+   Short, calm first-run setup (5 steps, zero fluff)
 ═══════════════════════════════════════════════════════════ */
 
 const Onboard = {
@@ -9,19 +9,37 @@ const Onboard = {
         State.onboardStep = 0;
         this.render();
         this.renderColors();
+
+        const nameInput = document.getElementById('onboardName');
+        if (nameInput && !nameInput.dataset.boundEnter) {
+            nameInput.dataset.boundEnter = '1';
+            nameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.next();
+                }
+            });
+        }
     },
 
     renderColors() {
         const container = document.getElementById('onboardColors');
         if (!container) return;
-        container.innerHTML = ACCENTS.map(a =>
-            `<div class="onboard-color ${State.data.settings.accent === a.id ? 'active' : ''}"
+
+        const palette = (typeof Theme !== 'undefined' && Theme.getCuratedAccents)
+            ? Theme.getCuratedAccents()
+            : ACCENTS;
+
+        const activeAccent = State.data.settings.accent || 'matcha';
+
+        container.innerHTML = palette.map(a => {
+            const isActive = activeAccent === a.id;
+            return `<button type="button" class="onboard-color ${isActive ? 'active' : ''}"
                   data-accent="${a.id}"
                   style="background:${a.c}"
-                  title="${a.n}"></div>`
-        ).join('');
+                  title="${a.n}" aria-label="${a.n}" aria-pressed="${isActive}"></button>`;
+        }).join('');
 
-        // Use event delegation instead of inline onclick
         container.onclick = (e) => {
             const swatch = e.target.closest('.onboard-color');
             if (swatch) this.setAccent(swatch.dataset.accent);
@@ -38,6 +56,10 @@ const Onboard = {
             dotsEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
                 `<div class="onboard-dot ${i === State.onboardStep ? 'active' : ''}"></div>`
             ).join('');
+        }
+
+        if (State.onboardStep === 1) {
+            setTimeout(() => document.getElementById('onboardName')?.focus(), 80);
         }
     },
 
@@ -62,6 +84,7 @@ const Onboard = {
     setTheme(theme) {
         State.data.settings.theme = theme;
         Theme.apply();
+        this.renderColors();
         document.querySelectorAll('.onboard-theme').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.theme === theme);
         });
@@ -69,7 +92,6 @@ const Onboard = {
 
     done() {
         State.data.onboarded = true;
-        // Initialize habitConfig from defaults on first run
         if (!State.data.habitConfig?.length) {
             State.data.habitConfig = Utils.clone(DEFAULT_HABITS);
         }

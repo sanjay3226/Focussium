@@ -137,26 +137,23 @@ const Report = {
         if (insightEl) {
             if (mode === 'month') {
                 insightEl.textContent = (m.totalFocus > 0 || m.totalTasks > 0)
-                    ? `${m.totalTasks} tasks done · ${this.formatDuration(m.totalFocus)} deep work logged (${monthRhythm}% monthly rhythm).`
-                    : 'Fresh month ahead. Establish your deep work momentum.';
+                    ? `${m.totalTasks} tasks · ${this.formatDuration(m.totalFocus)} focus · ${monthRhythm}% active`
+                    : 'No activity logged this month.';
             } else {
                 insightEl.textContent = (w.totalFocus > 0 || w.totalTasks > 0)
-                    ? `${w.totalTasks} tasks done · ${this.formatDuration(w.totalFocus)} deep work logged (${weekRhythm}% weekly rhythm).`
-                    : 'Fresh week ahead. Start a 25m focus block to build your flow.';
+                    ? `${w.totalTasks} tasks · ${this.formatDuration(w.totalFocus)} focus · ${weekRhythm}% active`
+                    : 'No activity logged this week.';
             }
         }
     },
 
     renderScoreHero(w) {
-        const score  = this.getScore(w);
-        let vibe = 'Resting Flow';
-        let tierClass = 'b-tier';
-        let tierIcon = 'seedling';
-        let tierText = 'Building';
-        if (score >= 80)      { vibe = 'Deep Flow State'; tierClass = 's-tier'; tierIcon = 'zap';     tierText = 'S-Tier Flow'; }
-        else if (score >= 60) { vibe = 'High Momentum';   tierClass = 's-tier'; tierIcon = 'fire';    tierText = 'High Velocity'; }
-        else if (score >= 40) { vibe = 'Steady Rhythm';   tierClass = 'a-tier'; tierIcon = 'spark';   tierText = 'Steady Rhythm'; }
-        else if (score >= 20) { vibe = 'Building Rhythm'; tierClass = 'a-tier'; tierIcon = 'trendUp'; tierText = 'Building Up'; }
+        const score = this.getScore(w);
+        let vibe = 'Quiet';
+        if (score >= 80)      vibe = 'Peak Consistency';
+        else if (score >= 60) vibe = 'Strong Momentum';
+        else if (score >= 40) vibe = 'Steady Pace';
+        else if (score >= 20) vibe = 'Building Up';
 
         const scoreEl = document.getElementById('reportScoreValue');
         const vibeEl  = document.getElementById('reportVibeTitle');
@@ -164,19 +161,9 @@ const Report = {
         if (scoreEl) scoreEl.textContent = score;
         if (vibeEl) {
             vibeEl.textContent = vibe;
-            // Inject tier badge with parsed SVG icon after the title
             const heroMain = vibeEl.closest('.score-hero-main') || vibeEl.parentElement;
-            let badge = heroMain ? heroMain.querySelector('.vibe-tier-badge') : null;
-            const badgeContent = `${Icons.parse(tierIcon, 13)}<span>${tierText}</span>`;
-            if (!badge && heroMain) {
-                badge = document.createElement('div');
-                badge.className = `vibe-tier-badge ${tierClass}`;
-                badge.innerHTML = badgeContent;
-                heroMain.appendChild(badge);
-            } else if (badge) {
-                badge.className = `vibe-tier-badge ${tierClass}`;
-                badge.innerHTML = badgeContent;
-            }
+            const staleBadge = heroMain ? heroMain.querySelector('.vibe-tier-badge') : null;
+            if (staleBadge) staleBadge.remove();
         }
         if (circle) {
             const circumference = 376.9;
@@ -220,18 +207,18 @@ const Report = {
         const weekRhythm = Math.round((w.activeDays / 7) * 100);
 
         const dailyAvgRaw = m ? Math.round(m.totalFocus / monthDays) : 0;
-        const dailyAvgStr = dailyAvgRaw <= 0 ? '—' : this.formatDuration(dailyAvgRaw) + '/day';
+        const dailyAvgStr = dailyAvgRaw <= 0 ? '—' : this.formatDuration(dailyAvgRaw);
 
         const stats = mode === 'month' && m ? [
-            { val: this.formatDuration(m.totalFocus), lbl: 'Deep Work' },
-            { val: `${m.totalTasks}`, lbl: 'Tasks Done' },
-            { val: `${monthRhythm}%`, lbl: 'Rhythm' },
-            { val: dailyAvgStr, lbl: 'Daily Avg' }
+            { val: this.formatDuration(m.totalFocus), lbl: 'Focus' },
+            { val: `${m.totalTasks}`, lbl: 'Tasks' },
+            { val: `${monthRhythm}%`, lbl: 'Active' },
+            { val: dailyAvgStr, lbl: 'Avg / Day' }
         ] : [
-            { val: this.formatDuration(w.totalFocus), lbl: 'Deep Work' },
-            { val: `${w.totalTasks}`, lbl: 'Tasks Done' },
-            { val: `${weekRhythm}%`, lbl: 'Rhythm' },
-            { val: `${State.data.streak || 0} days`, lbl: 'Streak' }
+            { val: this.formatDuration(w.totalFocus), lbl: 'Focus' },
+            { val: `${w.totalTasks}`, lbl: 'Tasks' },
+            { val: `${weekRhythm}%`, lbl: 'Active' },
+            { val: `${State.data.streak || 0}d`, lbl: 'Streak' }
         ];
 
         container.innerHTML = stats.map((s, idx) => `
@@ -346,21 +333,22 @@ const Report = {
     drawChart(containerId, values, labels, type) {
         const container = document.getElementById(containerId);
         if (!container) return;
-        const maxVal = Math.max(...values, 1);
-        const W = 380, H = 145;
-        const padX = 24, padTop = 18, padBottom = 26;
-        const chartW = W - padX * 2;
+        const maxRaw = Math.max(...values, 0);
+        const maxVal = maxRaw > 0 ? maxRaw : 1;
+        const W = 400, H = 152;
+        const padLeft = 36, padRight = 14, padTop = 16, padBottom = 26;
+        const chartW = W - padLeft - padRight;
         const chartH = H - padTop - padBottom;
-        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#38B6FF';
+        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#8FB080';
         const unit = type === 'focus' ? 'm' : '';
 
         const points = values.map((v, i) => {
-            const x = padX + (i / Math.max(1, values.length - 1)) * chartW;
+            const x = padLeft + (i / Math.max(1, values.length - 1)) * chartW;
             const y = padTop + (1 - (v / maxVal)) * chartH;
             return { x, y, v, label: labels[i] };
         });
 
-        // Smooth cubic bezier path construction
+        // Linear / subtle monotone path
         let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
         for (let i = 0; i < points.length - 1; i++) {
             const p0 = points[i === 0 ? 0 : i - 1];
@@ -369,40 +357,44 @@ const Report = {
             const p3 = points[i + 2] || p2;
 
             const cp1x = p1.x + (p2.x - p0.x) / 6;
-            const cp1y = p1.y + (p2.y - p0.y) / 6;
+            const cp1y = Math.min(padTop + chartH, Math.max(padTop, p1.y + (p2.y - p0.y) / 6));
             const cp2x = p2.x - (p3.x - p1.x) / 6;
-            const cp2y = p2.y - (p3.y - p1.y) / 6;
+            const cp2y = Math.min(padTop + chartH, Math.max(padTop, p2.y - (p3.y - p1.y) / 6));
 
             linePath += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
         }
 
         const lastPt = points[points.length - 1];
         const firstPt = points[0];
-        const areaPath = `${linePath} L ${lastPt.x.toFixed(1)} ${H - padBottom} L ${firstPt.x.toFixed(1)} ${H - padBottom} Z`;
+        const baseY = (padTop + chartH).toFixed(1);
+        const areaPath = `${linePath} L ${lastPt.x.toFixed(1)} ${baseY} L ${firstPt.x.toFixed(1)} ${baseY} Z`;
 
-        // Dotted horizontal grid lines
-        const gridLines = [0.33, 0.66, 1].map(step => {
+        // Hairline horizontal gridlines with quiet Y-axis labels
+        const gridSteps = [0, 0.5, 1];
+        const gridLines = gridSteps.map(step => {
             const gy = padTop + (1 - step) * chartH;
-            return `<line class="chart-grid-line" x1="${padX}" y1="${gy.toFixed(1)}" x2="${W - padX}" y2="${gy.toFixed(1)}" opacity="0.6"/>`;
+            const tickVal = Math.round(maxRaw * step);
+            return `
+            <line class="chart-grid-line" x1="${padLeft}" y1="${gy.toFixed(1)}" x2="${W - padRight}" y2="${gy.toFixed(1)}"/>
+            <text class="chart-y-label" x="${padLeft - 6}" y="${gy.toFixed(1)}">${tickVal}${unit}</text>`;
         }).join('');
 
-        // Points & Labels
+        // Points & X-axis Labels
         const dots = points.map((p, i) => {
             return `
             <g class="chart-point-group" data-idx="${i}" data-val="${p.v}${unit}" data-label="${p.label}">
-                <circle class="chart-point" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5"/>
-                ${p.v > 0 ? `<text class="chart-value-label" x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}">${p.v}${unit}</text>` : ''}
-                <text class="chart-label" x="${p.x.toFixed(1)}" y="${H - 6}">${p.label.substring(0, 2)}</text>
+                <circle class="chart-point" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5"/>
+                ${p.v > 0 ? `<text class="chart-value-label" x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}">${p.v}${unit}</text>` : ''}
+                <text class="chart-label" x="${p.x.toFixed(1)}" y="${H - 8}">${p.label.substring(0, 3)}</text>
             </g>`;
         }).join('');
 
         container.innerHTML = `
         <div class="chart-tooltip" id="chartTooltip"></div>
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
             <defs>
                 <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="${ac}" stop-opacity="0.5"/>
-                    <stop offset="70%" stop-color="${ac}" stop-opacity="0.12"/>
+                    <stop offset="0%" stop-color="${ac}" stop-opacity="0.9"/>
                     <stop offset="100%" stop-color="${ac}" stop-opacity="0.0"/>
                 </linearGradient>
             </defs>
@@ -530,7 +522,7 @@ const Report = {
         const W = 360, H = 58, padX = 10, padY = 8;
         const chartW = W - padX * 2;
         const chartH = H - padY * 2;
-        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#38B6FF';
+        const ac = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#8FB080';
 
         const points = m.days.map((d, i) => {
             const x = padX + (i / Math.max(1, m.days.length - 1)) * chartW;
@@ -553,13 +545,13 @@ const Report = {
         <svg class="month-sparkline-svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
             <defs>
                 <linearGradient id="monthSparkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="${ac}" stop-opacity="0.4"/>
-                    <stop offset="100%" stop-color="${ac}" stop-opacity="0.02"/>
+                    <stop offset="0%" stop-color="${ac}" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="${ac}" stop-opacity="0.0"/>
                 </linearGradient>
             </defs>
             <path d="${areaPath}" fill="url(#monthSparkGrad)"/>
-            <path d="${path}" fill="none" stroke="${ac}" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="${todayPt.x.toFixed(1)}" cy="${todayPt.y.toFixed(1)}" r="3.5" fill="${ac}" stroke="var(--bg3)" stroke-width="1.5"/>
+            <path d="${path}" fill="none" stroke="${ac}" stroke-width="1.75" stroke-linecap="round"/>
+            <circle cx="${todayPt.x.toFixed(1)}" cy="${todayPt.y.toFixed(1)}" r="3" fill="${ac}" stroke="var(--bg1)" stroke-width="1.5"/>
         </svg>`;
     },
 
@@ -584,22 +576,22 @@ const Report = {
         const activeDaysCount = days.filter(d => d.active).length;
         const consistencyRate = Math.round((activeDaysCount / 30) * 100);
 
-        let streakStatus = 'Momentum Rising';
-        if (currentStreak >= 30) streakStatus = 'Legendary Flow';
-        else if (currentStreak >= 14) streakStatus = 'Unstoppable';
-        else if (currentStreak >= 7) streakStatus = 'Consistent Fire';
-        else if (currentStreak >= 3) streakStatus = 'Building Habit';
+        let streakStatus = 'Starting';
+        if (currentStreak >= 30) streakStatus = 'Sustained';
+        else if (currentStreak >= 14) streakStatus = 'Consistent';
+        else if (currentStreak >= 7) streakStatus = 'Steady';
+        else if (currentStreak >= 3) streakStatus = 'Building';
 
         container.innerHTML = `
         <div class="streak-panel-card">
             <div class="streak-hero">
                 <div class="streak-hero-left">
                     <div class="streak-flame-disc">
-                        ${Icons.fire(24)}
+                        ${Icons.calendar(18)}
                     </div>
                     <div>
                         <div class="streak-count-num">${currentStreak}</div>
-                        <div class="streak-count-lbl">Day Active Streak</div>
+                        <div class="streak-count-lbl">Consecutive active days</div>
                     </div>
                 </div>
                 <div class="streak-status-badge">${streakStatus}</div>
@@ -607,8 +599,8 @@ const Report = {
 
             <div class="streak-trail-wrap">
                 <div class="streak-trail-label">
-                    <span>30-Day Activity Trail</span>
-                    <span>${consistencyRate}% Consistency</span>
+                    <span>Last 30 days</span>
+                    <span>${activeDaysCount}/30 active · ${consistencyRate}%</span>
                 </div>
                 <div class="streak-trail">
                     ${days.map(d => `
@@ -733,41 +725,36 @@ const Report = {
 
         if (mode === 'month') {
             const activePct  = m.days.length ? Math.round((m.activeDays / m.days.length) * 100) : 0;
-            const focusHours = (m.totalFocus / 60).toFixed(1);
             const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
             const curMonth   = monthNames[m.month];
 
             if (m.totalTasks === 0 && m.totalFocus === 0) {
-                insights.push({ icon: 'seedling', text: `No activity yet for <strong>${curMonth}</strong>. Start with a single 25-min Pomodoro to break inertia.` });
+                insights.push({ icon: 'clock', text: `No activity recorded in <strong>${curMonth}</strong> yet.` });
             } else {
-                const icon = activePct >= 75 ? 'zap' : activePct >= 40 ? 'trendUp' : 'refresh';
-                const msg  = activePct >= 75 ? 'exceptional consistency!' : 'aim for 3 consecutive days to strengthen your streak.';
-                insights.push({ icon, text: `Active <strong>${m.activeDays} of ${m.days.length} days</strong> (${activePct}%) in ${curMonth} — ${msg}` });
-                insights.push({ icon: 'target', text: `Completed <strong>${m.totalTasks} tasks</strong> with <strong>${focusHours}h</strong> of deep focus logged.` });
-                if (m.bestDay) insights.push({ icon: 'trophy', text: `Best day: <strong>${m.bestDay.key}</strong> with ${m.bestScore} productivity points.` });
-                if (m.activeDays >= 20) insights.push({ icon: 'fire', text: "Monthly streak potential detected. You're in elite consistency territory." });
+                insights.push({ icon: 'chart', text: `Active <strong>${m.activeDays}/${m.days.length} days</strong> (${activePct}%) · <strong>${this.formatDuration(m.totalFocus)}</strong> focus · <strong>${m.totalTasks} tasks</strong>.` });
+                if (m.bestDay) insights.push({ icon: 'calendar', text: `Highest output day: <strong>${m.bestDay.key}</strong> (${m.bestScore} pts).` });
             }
         } else {
             const score        = this.getScore(w);
             const overdueCount = State.data.tasks.filter(t => t.date && t.date < Utils.today() && !t.completed).length;
 
-            if      (score >= 80) insights.push({ icon: 'zap', text: `<strong>S-Tier week!</strong> ${w.totalFocus}m deep focus across ${w.activeDays} active days. ${State.data.streak}d streak active.` });
-            else if (score >= 60) insights.push({ icon: 'fire', text: `<strong>Strong momentum:</strong> ${w.totalTasks} tasks done, ${w.totalFocus}m focused.` });
-            else if (score >= 35) insights.push({ icon: 'spark', text: `<strong>Building your rhythm.</strong> Best day: ${w.bestDay?.name || 'this week'}. One more deep work session bumps your score.` });
-            else                  insights.push({ icon: 'seedling', text: `<strong>Week score: ${score}/100.</strong> Start with a single 25m Pomodoro — the first session breaks the friction.` });
+            if (w.totalFocus === 0 && w.totalTasks === 0) {
+                insights.push({ icon: 'clock', text: `Score <strong>${score}/100</strong>. One 25m session starts the week.` });
+            } else {
+                insights.push({ icon: 'chart', text: `Score <strong>${score}/100</strong> · <strong>${this.formatDuration(w.totalFocus)}</strong> across ${w.activeDays}/7 days · <strong>${w.totalTasks} tasks</strong>.` });
+            }
 
-            if (w.totalFocus < 60)        insights.push({ icon: 'stopwatch', text: 'Focus time under 60 minutes this week. One 25-min session daily = <strong>175 min of flow</strong> weekly.' });
-            else if (w.totalFocus >= 150) insights.push({ icon: 'meditate', text: `You logged <strong>${w.totalFocus} minutes</strong> of deep focus — elite-level session depth.` });
+            if (w.bestDay && w.bestDay.score > 0) {
+                insights.push({ icon: 'calendar', text: `Peak day: <strong>${w.bestDay.name}</strong> (${this.formatDuration(w.bestDay.focus)}, ${w.bestDay.tasks} tasks).` });
+            }
 
-            if (overdueCount > 0) insights.push({ icon: 'warning', text: `<strong>${overdueCount} overdue task${overdueCount > 1 ? 's' : ''}</strong> detected. Clearing them adds up to 10 points to your Vibe Score.` });
-
-            if ((State.data.streak || 0) >= 7) insights.push({ icon: 'gem', text: `<strong>${State.data.streak}-day streak!</strong> You're in elite consistency territory. Protect it tonight.` });
-
-            if (w.bestDay && w.bestDay.score > 0) insights.push({ icon: 'calendar', text: `Peak day this week: <strong>${w.bestDay.name}</strong>. Recreate that environment for tomorrow's session.` });
+            if (overdueCount > 0) {
+                insights.push({ icon: 'warning', text: `<strong>${overdueCount} overdue</strong> task${overdueCount > 1 ? 's' : ''} pulling up to ${Math.min(10, overdueCount * 2)} pts off score.` });
+            }
         }
 
         if (!insights.length) {
-            insights.push({ icon: 'bulb', text: 'Start tracking sessions and tasks to unlock personalized weekly insights.' });
+            insights.push({ icon: 'info', text: 'Complete a task or focus session to populate weekly notes.' });
         }
 
         container.innerHTML = insights.map(item => `
@@ -916,13 +903,13 @@ const Report = {
         const habitActiveDays = dates.filter(d => (State.data?.habits?.[d] || []).length > 0).length;
         const habitRate = Math.round((habitActiveDays / 7) * 100);
 
-        const velocityBadge = score >= 90 
-            ? `${Icons.zap(12)} S-TIER FLOW` 
-            : score >= 70 
-            ? `${Icons.fire(12)} HIGH VELOCITY` 
-            : score >= 40 
-            ? `${Icons.spark(12)} STEADY RHYTHM` 
-            : `${Icons.habitDefault(12)} BUILDING MOMENTUM`;
+        const velocityBadge = score >= 85
+            ? `Peak`
+            : score >= 65
+            ? `Strong`
+            : score >= 40
+            ? `Steady`
+            : `Building`;
 
         // Top completed tasks of the week
         const completedTasksThisWeek = (State.data?.tasks || [])
@@ -932,7 +919,7 @@ const Report = {
         const maxDailyFocus = Math.max(...w.days.map(d => d.focus), 1);
         const daysLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-        // Seneca / Marcus Stoic quote from Quotes engine
+        // Stoic note from Quotes engine
         const stoicObj = (typeof Quotes !== 'undefined' && Quotes.getRandomStoic)
             ? Quotes.getRandomStoic()
             : { text: "We suffer more often in imagination than in reality.", author: "Seneca" };
@@ -943,13 +930,14 @@ const Report = {
             <div class="info-header">
                 <div class="info-brand">
                     <div class="info-logo-disc">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v5l3 2"/>
                         </svg>
                     </div>
                     <div>
                         <div class="info-brand-title">Focussium</div>
-                        <div class="info-brand-sub">WEEKLY PRODUCTIVITY VIBE</div>
+                        <div class="info-brand-sub">Weekly Summary</div>
                     </div>
                 </div>
                 <div class="info-user-pill">
@@ -958,12 +946,12 @@ const Report = {
                     </div>
                     <div class="info-user-meta">
                         <div class="info-user-name">${Utils.escape(username)}</div>
-                        <div class="info-user-rank">LVL ${levelNum} • ${rankTitle}</div>
+                        <div class="info-user-rank">Lv ${levelNum} · ${rankTitle}</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Date & Velocity Sub-header Row -->
+            <!-- Date & Tier Row -->
             <div class="info-sub-row">
                 <div class="info-date-range">${Icons.calendar(12)} ${dateRangeStr}</div>
                 <div class="info-velocity-chip">${velocityBadge}</div>
@@ -972,16 +960,16 @@ const Report = {
             <!-- Hero Score Card -->
             <div class="info-hero-score">
                 <div class="info-score-left">
-                    <span class="info-score-label">VIBE PERFORMANCE SCORE</span>
+                    <span class="info-score-label">Weekly Score</span>
                     <div class="info-score-value-row">
                         <span class="info-score-digits">${score}</span>
                         <span class="info-score-max">/100</span>
                     </div>
-                    <span class="info-score-sub">${breakdown.tasks} Task pts • ${breakdown.focus} Focus pts • ${breakdown.streak} Streak pts</span>
+                    <span class="info-score-sub">Tasks ${breakdown.tasks} · Focus ${breakdown.focus} · Streak ${breakdown.streak}</span>
                 </div>
                 <div class="info-score-graphic">
-                    <div class="info-score-ring" style="--ring-pct:${Math.max(8, score)}%">
-                        <div class="info-score-ring-inner">${Icons.zap(16)}</div>
+                    <div class="info-score-ring" style="--ring-pct:${Math.max(4, score)}%">
+                        <div class="info-score-ring-inner">${score}</div>
                     </div>
                 </div>
             </div>
@@ -989,28 +977,28 @@ const Report = {
             <!-- Triad Key Metrics -->
             <div class="info-triad">
                 <div class="info-kpi">
-                    <span class="info-kpi-val">${totalFocusMins}m</span>
-                    <span class="info-kpi-lbl">Focus Time</span>
-                    <span class="info-kpi-sub">${totalSessions} deep sessions</span>
+                    <span class="info-kpi-val">${this.formatDuration(totalFocusMins)}</span>
+                    <span class="info-kpi-lbl">Focus</span>
+                    <span class="info-kpi-sub">${totalSessions} sessions</span>
                 </div>
                 <div class="info-kpi">
                     <span class="info-kpi-val">${totalTasksDone}</span>
-                    <span class="info-kpi-lbl">Tasks Crushed</span>
-                    <span class="info-kpi-sub">Completed</span>
+                    <span class="info-kpi-lbl">Tasks Done</span>
+                    <span class="info-kpi-sub">This week</span>
                 </div>
                 <div class="info-kpi">
                     <span class="info-kpi-val">${habitRate}%</span>
-                    <span class="info-kpi-lbl">Habit Rhythm</span>
-                    <span class="info-kpi-sub">${habitActiveDays}/7 days logged</span>
+                    <span class="info-kpi-lbl">Habits</span>
+                    <span class="info-kpi-sub">${habitActiveDays}/7 days</span>
                 </div>
             </div>
 
             <!-- Rhythm Bar Visualizer -->
             <div class="info-rhythm-section">
-                <div class="info-section-title">WEEKLY FOCUS MOMENTUM</div>
+                <div class="info-section-title">Daily Focus</div>
                 <div class="info-bars-grid">
                     ${w.days.map((d, i) => {
-                        const pct = d.focus > 0 ? Math.max(14, Math.min(100, Math.round((d.focus / maxDailyFocus) * 100))) : 8;
+                        const pct = d.focus > 0 ? Math.max(10, Math.min(100, Math.round((d.focus / maxDailyFocus) * 100))) : 4;
                         const hasFocus = d.focus > 0;
                         return `
                         <div class="info-bar-col">
@@ -1023,9 +1011,9 @@ const Report = {
                 </div>
             </div>
 
-            <!-- Key Accomplishments -->
+            <!-- Completed Tasks -->
             <div class="info-tasks-list">
-                <div class="info-section-title">KEY ACCOMPLISHMENTS</div>
+                <div class="info-section-title">Completed</div>
                 ${completedTasksThisWeek.length > 0 ? completedTasksThisWeek.map(t => `
                     <div class="info-task-item">
                         <span class="info-task-check">${Icons.check(12)}</span>
@@ -1033,21 +1021,20 @@ const Report = {
                     </div>
                 `).join('') : `
                     <div class="info-task-empty">
-                        <span>${Icons.seedling(16)}</span>
-                        <span>Momentum is building. Complete your first focus session this week!</span>
+                        <span>No tasks completed in this range.</span>
                     </div>
                 `}
             </div>
 
-            <!-- Seneca Stoic Reflection -->
+            <!-- Stoic Quote -->
             <div class="info-quote-box">
-                <span class="info-quote-text">“${quote}”</span>
+                <span class="info-quote-text">${quote}</span>
             </div>
 
             <!-- Watermark Footer -->
             <div class="info-footer-watermark">
                 <span>focussium.app</span>
-                <span>Tracked with Discipline</span>
+                <span>Weekly Audit</span>
             </div>
         `;
     },
@@ -1198,78 +1185,75 @@ const Report = {
         else if (vibe >= 50) { tier = 'STEADY'; }
         else if (vibe >= 30) { tier = 'BUILDING'; }
 
-        /* ---------- background ---------- */
-        const bg = ctx.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, '#090D1E');
-        bg.addColorStop(0.55, '#050711');
-        bg.addColorStop(1, '#020308');
-        ctx.fillStyle = bg;
+        /* ---------- background (editorial charcoal-ink / alabaster) ---------- */
+        const isLightCanvas = document.documentElement.getAttribute('data-theme') === 'light';
+        const cBgPage = isLightCanvas ? '#F5F3EE' : '#0B0B0C';
+        const cBgCard = isLightCanvas ? '#FFFFFF' : '#141416';
+        const cBorder = isLightCanvas ? 'rgba(24,23,21,0.10)' : 'rgba(244,243,239,0.09)';
+        const cSubtle = isLightCanvas ? 'rgba(24,23,21,0.05)' : 'rgba(244,243,239,0.05)';
+        const cTx1    = isLightCanvas ? '#181715' : '#F4F3EF';
+        const cTx2    = isLightCanvas ? '#3C3A36' : '#D4D2CC';
+        const cTx3    = isLightCanvas ? '#625E57' : '#9E9C95';
+        const cAcTx   = isLightCanvas ? '#FFFFFF' : '#111113';
+
+        ctx.fillStyle = cBgPage;
         ctx.fillRect(0, 0, W, H);
 
-        function glow(cx, cy, r) {
-            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-            g.addColorStop(0, acA(0.2));
-            g.addColorStop(1, acA(0));
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, W, H);
-        }
-        glow(W * 0.88, 30, 560);
-        glow(90, H * 0.98, 600);
+        ctx.fillStyle = AC;
+        ctx.fillRect(0, 0, W, 4);
 
-        const stripe = ctx.createLinearGradient(0, 0, W, 0);
-        stripe.addColorStop(0, AC);
-        stripe.addColorStop(1, ACL);
-        ctx.fillStyle = stripe;
-        ctx.fillRect(0, 0, W, 6);
-
-        roundRect(32, 32, W - 64, H - 64, 28);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        roundRect(32, 32, W - 64, H - 64, 16);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = cBorder;
         ctx.stroke();
+
+        // Override glass helper to flat hairline card
+        glass = function (x, y, w, h, r) {
+            roundRect(x, y, w, h, r);
+            ctx.fillStyle = cBgCard;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = cBorder;
+            ctx.stroke();
+        };
 
         /* ---------- header ---------- */
-        const lg = ctx.createLinearGradient(64, 64, 120, 120);
-        lg.addColorStop(0, AC);
-        lg.addColorStop(1, ACL);
-        roundRect(64, 64, 56, 56, 16);
-        ctx.fillStyle = lg;
+        roundRect(64, 64, 48, 48, 10);
+        ctx.fillStyle = AC;
         ctx.fill();
-
         ctx.beginPath();
-        ctx.moveTo(94, 76);
-        ctx.lineTo(82, 94);
-        ctx.lineTo(89, 94);
-        ctx.lineTo(87, 108);
-        ctx.lineTo(102, 90);
-        ctx.lineTo(95, 90);
-        ctx.closePath();
-        ctx.fillStyle = '#000';
-        ctx.fill();
+        ctx.arc(88, 88, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = cAcTx;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(88, 80); ctx.lineTo(88, 88); ctx.lineTo(94, 91);
+        ctx.stroke();
 
-        T('Focussium', 136, 88, `700 30px ${serifFont}`, '#FFFFFF');
-        T('WEEKLY PRODUCTIVITY AUDIT', 138, 114, `700 12px ${sansFont}`, '#94A3B8', 'left', 2);
+        T('Focussium', 128, 80, `500 30px ${serifFont}`, cTx1);
+        T('WEEKLY SUMMARY', 129, 106, `600 11px ${sansFont}`, cTx3, 'left', 2);
 
-        const lvlText = `LVL ${xp.level || 1} • ${String(xp.rank || 'Novice').toUpperCase()}`;
-        const nameW = M(userName, `700 15px ${sansFont}`);
-        const lvlW = M(lvlText, `800 12px ${sansFont}`);
+        const lvlText = `LV ${xp.level || 1} · ${String(xp.rank || 'Initiate').toUpperCase()}`;
+        const nameW = M(userName, `600 15px ${sansFont}`);
+        const lvlW = M(lvlText, `600 12px ${sansFont}`);
         const capW = 14 + 26 + 10 + nameW + 12 + lvlW + 16;
         const capX = 1136 - capW;
-        roundRect(capX, 74, capW, 36, 18);
-        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        roundRect(capX, 70, capW, 36, 10);
+        ctx.fillStyle = cBgCard;
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.strokeStyle = cBorder;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(capX + 27, 92, 13, 0, Math.PI * 2);
+        ctx.arc(capX + 27, 88, 12, 0, Math.PI * 2);
         ctx.fillStyle = AC;
         ctx.fill();
-        T((userName[0] || 'F').toUpperCase(), capX + 27, 92, `800 13px ${sansFont}`, '#FFFFFF', 'center');
+        T((userName[0] || 'F').toUpperCase(), capX + 27, 88, `600 12px ${sansFont}`, cAcTx, 'center');
 
         const nameX = capX + 50;
-        T(userName, nameX, 92, `700 15px ${sansFont}`, '#FFFFFF');
-        T(lvlText, nameX + nameW + 12, 92, `800 12px ${sansFont}`, AC);
+        T(userName, nameX, 88, `600 15px ${sansFont}`, cTx1);
+        T(lvlText, nameX + nameW + 12, 88, `600 12px ${sansFont}`, cTx3);
 
         /* ---------- date pill ---------- */
         const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1284,21 +1268,21 @@ const Report = {
                 ? `${a.M} ${a.d} – ${b.M} ${b.d}, ${b.y}`
                 : `${a.M} ${a.d}, ${a.y} – ${b.M} ${b.d}, ${b.y}`;
         }
-        const pillFont = `700 13px ${sansFont}`;
+        const pillFont = `600 13px ${sansFont}`;
         const pillW = M(range, pillFont) + 52;
-        roundRect(64, 128, pillW, 32, 16);
-        ctx.fillStyle = acA(0.12);
+        roundRect(64, 132, pillW, 32, 8);
+        ctx.fillStyle = cBgCard;
         ctx.fill();
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = acA(0.28);
+        ctx.strokeStyle = cBorder;
         ctx.stroke();
 
         ctx.save();
-        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeStyle = cTx3;
         ctx.lineWidth = 1.5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        const calX = 80, calY = 138;
+        const calX = 80, calY = 142;
         ctx.strokeRect(calX, calY, 13, 11);
         ctx.beginPath();
         ctx.moveTo(calX + 3, calY - 3); ctx.lineTo(calX + 3, calY);
@@ -1307,41 +1291,38 @@ const Report = {
         ctx.stroke();
         ctx.restore();
 
-        T(range, 102, 144, pillFont, '#CBD5E1');
+        T(range, 102, 148, pillFont, cTx2);
 
-        /* ---------- vibe score hero ---------- */
-        glass(64, 196, 1072, 190, 24, 0.035, 0.09);
-        T('PRODUCTIVITY VIBE SCORE', 100, 234, `800 13px ${sansFont}`, '#94A3B8', 'left', 1.5);
+        /* ---------- score hero ---------- */
+        glass(64, 196, 1072, 190, 14);
+        T('WEEKLY SCORE', 100, 234, `600 12px ${sansFont}`, cTx3, 'left', 1.5);
 
-        const scoreFont = `700 72px ${serifFont}`;
-        T(String(vibe), 100, 302, scoreFont, AC);
+        const scoreFont = `500 76px ${serifFont}`;
+        T(String(vibe), 100, 302, scoreFont, cTx1);
         const scoreW = M(String(vibe), scoreFont);
-        T('/100', 100 + scoreW + 10, 316, `700 24px ${sansFont}`, '#94A3B8');
+        T('/100', 100 + scoreW + 10, 316, `500 22px ${sansFont}`, cTx3);
 
-        T(`FOCUS ${focusPts}  •  TASKS ${taskPts}  •  HABITS ${habitPts}`, 100, 354, `600 13px ${sansFont}`, '#94A3B8');
+        T(`FOCUS ${focusPts}  ·  TASKS ${taskPts}  ·  HABITS ${habitPts}`, 100, 354, `500 13px ${sansFont}`, cTx3);
 
         const badgeText = tier;
-        const badgeFont = `800 13px ${sansFont}`;
-        const badgeW = M(badgeText, badgeFont) + 36;
+        const badgeFont = `600 12px ${sansFont}`;
+        const badgeW = M(badgeText, badgeFont) + 32;
         const badgeX = 1100 - badgeW;
-        const badgeGrad = ctx.createLinearGradient(badgeX, 0, badgeX + badgeW, 0);
-        badgeGrad.addColorStop(0, AC);
-        badgeGrad.addColorStop(1, ACL);
-        roundRect(badgeX, 282, badgeW, 36, 18);
-        ctx.fillStyle = badgeGrad;
+        roundRect(badgeX, 282, badgeW, 34, 8);
+        ctx.fillStyle = AC;
         ctx.fill();
-        T(badgeText, badgeX + badgeW / 2, 300, badgeFont, '#000', 'center');
+        T(badgeText, badgeX + badgeW / 2, 299, badgeFont, cAcTx, 'center', 1);
 
         /* ---------- KPI cards ---------- */
         const kpi = [
             {
                 val: fmtFocus(totalFocus),
                 lbl: 'FOCUS TIME',
-                sub: `AVG ${Math.round(totalFocus / 7)}M / DAY` + (peak ? ` • PEAK ${peak.trim().slice(0, 3).toUpperCase()}` : '')
+                sub: `AVG ${Math.round(totalFocus / 7)}M / DAY` + (peak ? ` · PEAK ${peak.trim().slice(0, 3).toUpperCase()}` : '')
             },
             {
                 val: String(totalTasks),
-                lbl: 'TASKS CRUSHED',
+                lbl: 'TASKS DONE',
                 sub: `${activeDays} ACTIVE DAY${activeDays === 1 ? '' : 'S'}`
             },
             {
@@ -1353,19 +1334,19 @@ const Report = {
         const colW = (1072 - 32) / 3;
         kpi.forEach((k, i) => {
             const x = 64 + i * (colW + 16);
-            glass(x, 404, colW, 140, 20, 0.04, 0.08);
+            glass(x, 404, colW, 140, 14);
             const cx = x + colW / 2;
-            T(k.val, cx, 452, `800 32px ${sansFont}`, '#FFFFFF', 'center');
-            T(k.lbl, cx, 494, `700 12px ${sansFont}`, '#94A3B8', 'center', 1);
-            T(k.sub, cx, 520, `600 12px ${sansFont}`, AC, 'center');
+            T(k.val, cx, 452, `600 32px ${sansFont}`, cTx1, 'center');
+            T(k.lbl, cx, 494, `600 11px ${sansFont}`, cTx3, 'center', 1);
+            T(k.sub, cx, 520, `500 12px ${sansFont}`, AC, 'center');
         });
 
         /* ---------- weekly focus bars ---------- */
-        glass(64, 564, 1072, 230, 24, 0.035, 0.09);
-        T('WEEKLY FOCUS DISTRIBUTION (MINUTES)', 100, 600, `800 13px ${sansFont}`, '#94A3B8', 'left', 1.5);
+        glass(64, 564, 1072, 230, 14);
+        T('DAILY FOCUS (MINUTES)', 100, 600, `600 12px ${sansFont}`, cTx3, 'left', 1.5);
 
         const slot = 1000 / 7;
-        const barW = 58;
+        const barW = 54;
         const barBottom = 742, barMaxH = 92;
         const maxF = Math.max(...dayFocus, 1);
         const FALLBACK_DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -1375,66 +1356,62 @@ const Report = {
             const bx = 100 + i * slot + (slot - barW) / 2;
             const cx = bx + barW / 2;
 
-            roundRect(bx, barBottom - barMaxH, barW, barMaxH, 9);
-            ctx.fillStyle = 'rgba(255,255,255,0.05)';
+            roundRect(bx, barBottom - barMaxH, barW, barMaxH, 6);
+            ctx.fillStyle = cSubtle;
             ctx.fill();
 
             if (f > 0) {
-                const h = Math.max(18, Math.round(f / maxF * barMaxH));
+                const h = Math.max(12, Math.round(f / maxF * barMaxH));
                 const by = barBottom - h;
-                const g = ctx.createLinearGradient(0, by, 0, barBottom);
-                g.addColorStop(0, ACL);
-                g.addColorStop(1, AC);
-                roundRect(bx, by, barW, h, 9);
-                ctx.fillStyle = g;
+                roundRect(bx, by, barW, h, 6);
+                ctx.fillStyle = AC;
                 ctx.fill();
-                T(String(f), cx, by - 14, `700 13px ${sansFont}`, '#FFFFFF', 'center');
+                T(String(f), cx, by - 14, `600 13px ${sansFont}`, cTx1, 'center');
             }
 
             const nm = String(days[i]?.name || '').trim().slice(0, 3).toUpperCase() || FALLBACK_DAYS[i];
-            T(nm, cx, 762, `700 12px ${sansFont}`, f > 0 ? '#FFFFFF' : '#64748B', 'center');
+            T(nm, cx, 762, `600 12px ${sansFont}`, f > 0 ? cTx1 : cTx3, 'center');
         }
 
         /* ---------- habit matrix ---------- */
-        glass(64, 814, 1072, 250, 24, 0.035, 0.09);
-        T('HABIT COMPLIANCE & CONSISTENCY MATRIX', 100, 850, `800 13px ${sansFont}`, '#94A3B8', 'left', 1.5);
+        glass(64, 814, 1072, 250, 14);
+        T('HABIT MATRIX', 100, 850, `600 12px ${sansFont}`, cTx3, 'left', 1.5);
 
         if (!habitRows.length) {
-            T('No habits tracked this week', 600, 944, `600 14px ${sansFont}`, '#64748B', 'center');
+            T('No habits tracked this week', 600, 944, `500 14px ${sansFont}`, cTx3, 'center');
         } else {
             habitRows.forEach((row, i) => {
                 const cy = 901 + i * 44;
-                T(fit(row.label, `700 14px ${sansFont}`, 330), 100, cy, `700 14px ${sansFont}`, '#E2E8F0');
+                T(fit(row.label, `500 14px ${sansFont}`, 330), 100, cy, `500 14px ${sansFont}`, cTx2);
                 const pct = Math.round(row.done / 7 * 100);
                 for (let j = 0; j < 7; j++) {
                     const px = 470 + j * 59;
                     const done = !!row.marks[j];
-                    roundRect(px, cy - 14, 50, 28, 9);
-                    ctx.fillStyle = done ? AC : 'rgba(255,255,255,0.06)';
+                    roundRect(px, cy - 13, 50, 26, 6);
+                    ctx.fillStyle = done ? AC : cSubtle;
                     ctx.fill();
-                    T('MTWTFSS'[j], px + 25, cy, `800 13px ${sansFont}`, done ? '#000' : '#64748B', 'center');
+                    T('MTWTFSS'[j], px + 25, cy, `600 12px ${sansFont}`, done ? cAcTx : cTx3, 'center');
                 }
-                T(`${pct}%`, 1100, cy, `800 16px ${sansFont}`, pct >= 70 ? AC : '#94A3B8', 'right');
+                T(`${pct}%`, 1100, cy, `600 15px ${sansFont}`, pct >= 70 ? AC : cTx3, 'right');
             });
         }
 
-        /* ---------- accomplishments ---------- */
-        glass(64, 1084, 1072, 230, 24, 0.035, 0.09);
-        T('KEY ACCOMPLISHMENTS & COMPLETED TASKS', 100, 1120, `800 13px ${sansFont}`, '#94A3B8', 'left', 1.5);
+        /* ---------- completed tasks ---------- */
+        glass(64, 1084, 1072, 230, 14);
+        T('COMPLETED TASKS', 100, 1120, `600 12px ${sansFont}`, cTx3, 'left', 1.5);
 
         const done = weekTasks.slice(0, 4);
         if (!done.length) {
-            T('No tasks completed this week — momentum starts with the next rep.', 600, 1204, `600 14px ${sansFont}`, '#64748B', 'center');
+            T('No tasks completed this week.', 600, 1204, `500 14px ${sansFont}`, cTx3, 'center');
         } else {
             done.forEach((t, i) => {
                 const ry = 1144 + i * 42;
-                roundRect(100, ry, 1000, 34, 10);
-                ctx.fillStyle = 'rgba(255,255,255,0.035)';
+                roundRect(100, ry, 1000, 34, 8);
+                ctx.fillStyle = cSubtle;
                 ctx.fill();
-                // Crisp vector checkmark
                 ctx.save();
                 ctx.strokeStyle = AC;
-                ctx.lineWidth = 2.2;
+                ctx.lineWidth = 2;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 ctx.beginPath();
@@ -1443,40 +1420,39 @@ const Report = {
                 ctx.lineTo(127, ry + 12);
                 ctx.stroke();
                 ctx.restore();
-                T(fit(t.text, `600 14px ${sansFont}`, 930), 146, ry + 17, `600 14px ${sansFont}`, '#E2E8F0');
+                T(fit(t.text, `500 14px ${sansFont}`, 930), 146, ry + 17, `500 14px ${sansFont}`, cTx2);
             });
         }
 
         /* ---------- stoic quote ---------- */
-        const qg = ctx.createLinearGradient(64, 1334, 1136, 1444);
-        qg.addColorStop(0, acA(0.14));
-        qg.addColorStop(1, acA(0.02));
-        roundRect(64, 1334, 1072, 110, 24);
-        ctx.fillStyle = qg;
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = acA(0.22);
-        ctx.stroke();
-
-        const qFont = `italic 600 20px ${serifFont}`;
-        const q1 = '“We suffer more often in imagination than in reality.”';
-        const q2 = '— Seneca';
-        const qGap = 16;
+        glass(64, 1334, 1072, 110, 14);
+        const stoicCanvas = (typeof Quotes !== 'undefined' && Quotes.getRandomStoic)
+            ? Quotes.getRandomStoic()
+            : { text: 'We suffer more often in imagination than in reality.', author: 'Seneca' };
+        const qFont = `italic 400 19px ${serifFont}`;
+        const q1 = `“${stoicCanvas.text}”`;
+        const q2 = `— ${stoicCanvas.author}`;
+        const qGap = 14;
         const qTotal = M(q1, qFont) + qGap + M(q2, qFont);
-        const qsx = 600 - qTotal / 2;
-        T(q1, qsx, 1389, qFont, '#E2E8F0');
-        T(q2, qsx + M(q1, qFont) + qGap, 1389, qFont, AC);
+        if (qTotal < 980) {
+            const qsx = 600 - qTotal / 2;
+            T(q1, qsx, 1389, qFont, cTx2);
+            T(q2, qsx + M(q1, qFont) + qGap, 1389, qFont, AC);
+        } else {
+            T(fit(q1, qFont, 980), 600, 1375, qFont, cTx2, 'center');
+            T(q2, 600, 1408, `500 14px ${sansFont}`, AC, 'center');
+        }
 
         /* ---------- footer ---------- */
         ctx.beginPath();
         ctx.moveTo(64, 1480);
         ctx.lineTo(1136, 1480);
         ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.strokeStyle = cBorder;
         ctx.stroke();
 
-        T('focussium.app • Offline-First Deep Productivity', 64, 1512, `700 13px ${sansFont}`, '#64748B');
-        T('DESIGNED FOR DEEP FOCUS & DISCIPLINE', 1136, 1512, `800 11px ${sansFont}`, '#64748B', 'right', 1.5);
+        T('focussium.app · Offline-first focus workspace', 64, 1512, `500 13px ${sansFont}`, cTx3);
+        T('WEEKLY SUMMARY', 1136, 1512, `600 11px ${sansFont}`, cTx3, 'right', 1.5);
 
         return canvas;
     },
@@ -1548,7 +1524,7 @@ const Report = {
             const totalSessions = (State.data?.pomo || []).filter(p => dates.includes(p.date)).length;
             const habitActiveDays = dates.filter(d => (State.data?.habits?.[d] || []).length > 0).length;
             const habitRate = Math.round((habitActiveDays / 7) * 100);
-            const velocityBadge = score >= 90 ? 'S-TIER FLOW' : score >= 70 ? 'HIGH VELOCITY' : score >= 40 ? 'STEADY RHYTHM' : 'MOMENTUM BUILDING';
+            const velocityBadge = score >= 85 ? 'PEAK' : score >= 65 ? 'STRONG' : score >= 40 ? 'STEADY' : 'BUILDING';
 
             // Enabled habits only (BUG-05)
             const habitConfigs = (State.data?.habitConfig || DEFAULT_HABITS || []).filter(h => h.enabled);
@@ -1560,18 +1536,18 @@ const Report = {
             // Colors: Theme-aware (BUG-04)
             const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             const css = getComputedStyle(document.documentElement);
-            const acHex = (css.getPropertyValue('--ac').trim() || '#38B6FF').replace('#', '');
+            const acHex = (css.getPropertyValue('--ac').trim() || '#8FB080').replace('#', '');
             const acR = parseInt(acHex.substring(0, 2), 16) || 56;
             const acG = parseInt(acHex.substring(2, 4), 16) || 182;
             const acB = parseInt(acHex.substring(4, 6), 16) || 255;
 
-            const BG_PAGE     = isLight ? [242, 240, 235] : [10, 14, 30];
-            const BG_CARD     = isLight ? [255, 255, 255] : [17, 23, 46];
-            const BG_CARD_ALT = isLight ? [235, 232, 226] : [23, 31, 60];
-            const BORDER      = isLight ? [215, 210, 202] : [40, 52, 90];
-            const TX_WHITE    = isLight ? [18, 16, 14]   : [255, 255, 255];
-            const TX_GRAY     = isLight ? [70, 65, 60]   : [148, 163, 184];
-            const TX_MUTED    = isLight ? [115, 110, 102] : [100, 116, 139];
+            const BG_PAGE     = isLight ? [245, 243, 238] : [11, 11, 12];
+            const BG_CARD     = isLight ? [255, 255, 255] : [20, 20, 22];
+            const BG_CARD_ALT = isLight ? [239, 236, 229] : [30, 30, 34];
+            const BORDER      = isLight ? [220, 215, 204] : [46, 46, 52];
+            const TX_WHITE    = isLight ? [24, 23, 21]    : [244, 243, 239];
+            const TX_GRAY     = isLight ? [98, 94, 87]    : [158, 156, 149];
+            const TX_MUTED    = isLight ? [110, 105, 97]  : [135, 133, 126];
             const ACCENT      = [acR, acG, acB];
 
             // Helper Drawing Functions
@@ -1685,7 +1661,7 @@ const Report = {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7);
             textCol(TX_GRAY);
-            doc.text('Tasks Crushed', kpiX2, curY + 22);
+            doc.text('Tasks Done', kpiX2, curY + 22);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(6);
             textCol(ACCENT);
@@ -1785,7 +1761,7 @@ const Report = {
             doc.text('DATE', 42, curY + 4.8);
             doc.text('FOCUS TIME', 76, curY + 4.8);
             doc.text('SESSIONS', 112, curY + 4.8);
-            doc.text('TASKS CRUSHED', 142, curY + 4.8);
+            doc.text('TASKS DONE', 142, curY + 4.8);
             doc.text('DAILY STATUS', 178, curY + 4.8);
             curY += 8;
 
@@ -1966,21 +1942,18 @@ const Report = {
             doc.setFont('helvetica', 'italic');
             doc.setFontSize(7.5);
             textCol(TX_WHITE);
-            const stoicQuotes = [
-                "“We suffer more often in imagination than in reality.” — Seneca",
-                "“You have power over your mind, not outside events.” — Marcus Aurelius",
-                "“First say to yourself what you would be; and then do what you have to do.” — Epictetus",
-                "“Action is the true measure of discipline.” — Toji"
-            ];
-            const stoicQuoteText = stoicQuotes[Math.floor(Math.random() * stoicQuotes.length)];
+            const stoicPdf = (typeof Quotes !== 'undefined' && Quotes.getRandomStoic)
+                ? Quotes.getRandomStoic()
+                : { text: "We suffer more often in imagination than in reality.", author: "Seneca" };
+            const stoicQuoteText = `“${stoicPdf.text}” — ${stoicPdf.author}`;
             doc.text(stoicQuoteText, 18, curY + 9);
 
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7);
             textCol(TX_GRAY);
-            const insightSummary = totalFocusMins > 120 
-                ? `Exceptional focus momentum demonstrated with ${totalFocusHours}h logged across ${totalSessions} sessions. Maintain your daily habit rhythm to solidify long-term neuroplastic discipline.`
-                : `Focus momentum is developing. Aim for 25-minute deep Pomodoro blocks and daily habit completion to unlock S-Tier velocity and consistent output.`;
+            const insightSummary = totalFocusMins > 0
+                ? `${totalFocusHours}h focused across ${totalSessions} session${totalSessions === 1 ? '' : 's'}, ${totalTasksDone} task${totalTasksDone === 1 ? '' : 's'} completed, ${habitRate}% habit rhythm.`
+                : `No focus sessions logged this week. Start with one 25-minute block to establish a baseline.`;
             doc.text(doc.splitTextToSize(insightSummary, PW - 38), 18, curY + 16);
 
             // Footer Page 2

@@ -1,134 +1,137 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — POMODORO TIMER + FULLSCREEN
-   Compact layout — no scrolling needed on Focus page
-   Touch-first: active states only, no hover
+   FOCUSSIUM — FOCUS TIMER, AMBIENT TRAY & FULLSCREEN ZEN
+   Minimalist editorial typography, hairline progress ring,
+   zero neon glow, tabular-nums stillness
 ═══════════════════════════════════════════════════════════ */
 
-/* ── Focus page container — ZERO SCROLL, cozy first view ── */
 .page[data-page="focus"] {
-    overflow: hidden !important;
+    overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
-    padding: 8px 18px 74px;
-    height: 100%;
+    padding: var(--sp-3) var(--sp-5) max(100px, calc(88px + env(safe-area-inset-bottom)));
+    min-height: 100%;
     box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
 }
 
 .page[data-page="focus"] .page-header {
-    margin-bottom: 4px;
+    margin-bottom: var(--sp-3);
     flex-shrink: 0;
 }
 
 .pomo-container {
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     align-items: center;
-    gap: 6px;
-    padding: 0;
-    min-height: 0;
+    gap: clamp(12px, 2.2vh, 24px);
     width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
+    max-width: 420px;
+    margin: auto;
+    padding: var(--sp-2) 0 var(--sp-3);
+    box-sizing: border-box;
 }
 
-/* ── Mode tabs ── */
+/* ── Mode segmented control ── */
 .pomo-mode-tabs {
     display: flex;
-    gap: 4px;
-    background: var(--bg3);
-    border-radius: 20px;
+    gap: 2px;
+    background: var(--bg2);
+    border-radius: var(--radius-md);
     padding: 3px;
     border: 1px solid var(--bd);
     width: 100%;
     max-width: 280px;
-    justify-content: center;
     flex-shrink: 0;
 }
 
 .pomo-mode-tab {
     flex: 1;
-    padding: 6px 10px;
-    border-radius: 16px;
-    font-size: .73rem;
-    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
     color: var(--tx3);
     background: transparent;
-    border: none;
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: color .2s, background .2s;
-    letter-spacing: .02em;
+    transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    letter-spacing: 0.01em;
     -webkit-tap-highlight-color: transparent;
 }
 
-.pomo-mode-tab:active { opacity: .7; }
-
-.pomo-mode-tab.active {
-    background: var(--ac);
-    color: var(--ac-text, #fff);
-    box-shadow: 0 3px 10px rgba(var(--acr), .32);
+.pomo-mode-tab:hover {
+    color: var(--tx2);
 }
 
-/* ── Timer ring — compact responsive clamp ── */
+.pomo-mode-tab:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
+
+.pomo-mode-tab:active {
+    opacity: 0.85;
+}
+
+.pomo-mode-tab.active {
+    background: var(--bg4);
+    color: var(--tx1);
+    border-color: var(--bdh);
+    font-weight: 600;
+}
+
+/* ── Hairline progress ring ── */
 .pomo-timer {
     position: relative;
-    width: clamp(170px, 24vh, 210px);
-    height: clamp(170px, 24vh, 210px);
+    width: clamp(180px, min(28vh, 52vw), 260px);
+    height: clamp(180px, min(28vh, 52vw), 260px);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
-.pomo-ring-bg {
+.pomo-ring-bg,
+.pomo-ring-fg {
     position: absolute;
     inset: 0;
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
 .pomo-ring-bg circle {
     fill: none;
-    stroke: var(--bg4);
-    stroke-width: 12;
-    opacity: 0.65;
+    stroke: var(--bdh);
+    stroke-width: 1.5;
 }
 
 .pomo-ring-fg {
-    position: absolute;
-    inset: 0;
-    width: 100%; height: 100%;
     transform: rotate(-90deg);
 }
 
 .pomo-ring-fg circle {
     fill: none;
-    stroke: url(#pomoGradient);
-    stroke-width: 12;
+    stroke: var(--ac);
+    stroke-width: 2.5;
     stroke-linecap: round;
-    stroke-dasharray: 816.8;
+    stroke-dasharray: 816.814;
     stroke-dashoffset: 0;
-    transition: stroke-dashoffset .4s ease;
-    filter: drop-shadow(0 0 10px rgba(var(--acr), .65));
-    animation: ringPulse 3s ease-in-out infinite;
+    transition: stroke-dashoffset 0.45s linear, stroke var(--dur-base) var(--ease-out);
+    filter: none;
+    animation: none;
 }
 
 .pomo-ring-fg circle.running {
-    filter: drop-shadow(0 0 14px rgba(var(--acr), .88)) drop-shadow(0 0 5px rgba(var(--acr), 1));
-    animation: ringPulse 2s ease-in-out infinite;
+    stroke: var(--ac);
+    filter: none;
+    animation: none;
 }
 
 .pomo-glow {
-    position: absolute;
-    inset: 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(var(--acr), .12), transparent 65%);
-    pointer-events: none;
-    transition: opacity .5s, background .5s;
-}
-
-.pomo-timer.running .pomo-glow {
-    background: radial-gradient(circle, rgba(var(--acr), .20), transparent 65%);
+    display: none;
 }
 
 .pomo-inner {
@@ -137,125 +140,210 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: var(--sp-2);
     text-align: center;
 }
 
 .pomo-time {
     font-family: var(--font-serif);
-    font-size: 3rem;
+    font-size: clamp(3.25rem, 9vh, 4.25rem);
     font-weight: 400;
     color: var(--tx1);
-    letter-spacing: -.02em;
+    letter-spacing: -0.03em;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
     user-select: none;
 }
 
 .pomo-mode-label {
-    font-size: .68rem;
-    color: var(--ac);
-    font-weight: 700;
-    letter-spacing: .06em;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--tx3);
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
-/* ── Controls ── */
+/* ── Primary & secondary controls ── */
 .pomo-controls {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--sp-4);
     flex-shrink: 0;
 }
 
 .pomo-ctrl-btn {
-    width: 44px; height: 44px;
-    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-pill);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity .15s, transform .2s;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     flex-shrink: 0;
 }
 
+.pomo-ctrl-btn:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
+
 .pomo-ctrl-btn.primary {
-    width: 58px; height: 58px;
-    background: var(--acgr);
-    color: var(--ac-text, #fff);
-    box-shadow: 0 4px 18px rgba(var(--acr), .38);
+    width: 56px;
+    height: 56px;
+    background: var(--ac);
+    color: var(--ac-text);
+    border-color: var(--ac);
+    box-shadow: none;
+}
+
+.pomo-ctrl-btn.primary:hover {
+    background: var(--acl);
+    border-color: var(--acl);
 }
 
 .pomo-ctrl-btn.secondary {
-    background: var(--bg3);
+    background: transparent;
     color: var(--tx2);
-    border: 1.5px solid var(--bd);
+    border-color: var(--bd);
 }
 
-.pomo-ctrl-btn:active { transform: scale(.90); opacity: .8; }
+.pomo-ctrl-btn.secondary:hover {
+    background: var(--bg2);
+    border-color: var(--bdh);
+    color: var(--tx1);
+}
 
-.pomo-ctrl-btn svg { width: 18px; height: 18px; display: block; }
-.pomo-ctrl-btn.primary svg { width: 24px; height: 24px; }
+.pomo-ctrl-btn:active {
+    transform: scale(0.95);
+}
 
-/* ── Session dots ── */
+.pomo-ctrl-btn svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+}
+
+.pomo-ctrl-btn.primary svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* ── Session progress pips ── */
 .pomo-session-dots {
     display: flex;
-    gap: 7px;
+    gap: var(--sp-2);
     align-items: center;
     flex-shrink: 0;
 }
 
 .session-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--bg4);
-    border: 1.5px solid var(--bd);
-    transition: all .3s;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    border: 1px solid var(--bds);
+    transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
 }
 
 .session-dot.done {
     background: var(--ac);
     border-color: var(--ac);
-    box-shadow: 0 0 5px rgba(var(--acr), .5);
+    box-shadow: none;
 }
 
 .session-dot.active {
-    background: var(--acg);
+    background: transparent;
     border-color: var(--ac);
-    animation: pulse 1.5s ease infinite;
+    animation: none;
 }
 
-/* ── Live insight ── */
+/* ── Quiet serif insight line ── */
 .pomo-live-insight-wrapper {
     width: 100%;
     flex-shrink: 0;
 }
 
 .pomo-live-insight {
-    font-size: .72rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-sm);
     color: var(--tx3);
-    font-weight: 500;
+    font-weight: 400;
     text-align: center;
-    line-height: 1.4;
-    min-height: 16px;
-    transition: opacity .5s;
-    padding: 0 10px;
+    line-height: 1.45;
+    min-height: 20px;
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-out);
+    padding: 0 var(--sp-3);
 }
 
-/* ── Ambient controls — compact cozy row ── */
+.pomo-live-insight.show {
+    opacity: 1;
+}
+
+/* ── Zen fullscreen trigger ── */
+.pomo-focus-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    border: 1px solid var(--bd);
+    color: var(--tx3);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    white-space: nowrap;
+}
+
+.pomo-focus-mode-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    stroke: currentColor;
+}
+
+.pomo-focus-mode-btn:hover {
+    background: var(--bg2);
+    border-color: var(--bdh);
+    color: var(--tx1);
+}
+
+.pomo-focus-mode-btn:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
+
+.pomo-focus-mode-btn:active {
+    transform: scale(0.97);
+}
+
+/* ── Compact studio ambient tray ── */
 .ambient-compact-row {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 6px 10px;
-    background: var(--bg2);
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--bg1);
     border-radius: var(--radius-card);
     border: 1px solid var(--bd);
     flex-shrink: 0;
     box-sizing: border-box;
+    flex-wrap: nowrap;
 }
 
 .ambient-icons-group {
@@ -266,79 +354,146 @@
 }
 
 .ambient-icon-btn {
-    width: 28px; height: 28px;
-    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-xs);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: .85rem;
     background: transparent;
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
     cursor: pointer;
-    opacity: .55;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity .15s, background .15s, border-color .15s, transform .1s;
-    color: var(--tx2);
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    color: var(--tx3);
+}
+
+.ambient-icon-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
 }
 
 .ambient-icon-btn:hover {
-    opacity: .85;
+    color: var(--tx1);
     background: var(--bg3);
 }
 
+.ambient-icon-btn:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
+
 .ambient-icon-btn:active {
-    opacity: .95;
-    transform: scale(0.92);
+    transform: scale(0.94);
 }
 
 .ambient-icon-btn.active {
-    opacity: 1;
-    background: rgba(var(--acr), .14);
-    border-color: var(--ac);
+    background: var(--bg3);
+    border-color: var(--bdh);
     color: var(--ac);
 }
 
 .ambient-slider-container {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--sp-2);
     flex: 1;
+    min-width: 72px;
 }
 
-.ambient-slider-icon { font-size: .85rem; flex-shrink: 0; }
+.ambient-slider-icon {
+    display: flex;
+    align-items: center;
+    color: var(--tx3);
+    flex-shrink: 0;
+}
 
 .ambient-slider-premium {
     -webkit-appearance: none;
     appearance: none;
     flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background: linear-gradient(to right, var(--ac) var(--val, 40%), var(--bg4) var(--val, 40%));
+    min-width: 0;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(to right, var(--tx2) var(--val, 40%), var(--bg4) var(--val, 40%));
     cursor: pointer;
     outline: none;
-    transition: background .1s;
+}
+
+.ambient-slider-premium:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 6px;
 }
 
 .ambient-slider-premium::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: var(--ac);
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--tx1);
+    border: 1px solid var(--bg0);
     cursor: pointer;
-    box-shadow: 0 0 5px rgba(var(--acr), .5);
+    box-shadow: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.ambient-slider-premium::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
 }
 
 .ambient-slider-premium::-moz-range-thumb {
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    background: var(--ac);
-    border: none;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--tx1);
+    border: 1px solid var(--bg0);
     cursor: pointer;
+    box-shadow: none;
 }
 
+@media (max-width: 390px) {
+    .page[data-page="focus"] {
+        padding-left: var(--sp-4);
+        padding-right: var(--sp-4);
+    }
+    .pomo-container {
+        gap: 12px;
+    }
+    .pomo-timer {
+        width: 192px;
+        height: 192px;
+    }
+    .pomo-time {
+        font-size: 3rem;
+    }
+    .ambient-compact-row {
+        gap: var(--sp-2);
+        padding: 6px 10px;
+        flex-wrap: nowrap;
+    }
+    .ambient-icon-btn {
+        width: 28px;
+        height: 28px;
+    }
+    .ambient-slider-container {
+        min-width: 64px;
+    }
+}
 
+@media (max-width: 340px) {
+    .ambient-compact-row {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .ambient-slider-container {
+        width: 100%;
+        flex: 1 0 100%;
+        padding: 2px var(--sp-1) 0;
+    }
+}
 
-/* ── Fullscreen pomo ── */
+/* ── Ultra-quiet fullscreen Zen overlay ── */
 .fullscreen-pomo {
     position: fixed;
     inset: 0;
@@ -347,10 +502,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: var(--sp-6);
     opacity: 0;
     pointer-events: none;
-    transition: opacity .5s;
+    transition: opacity var(--dur-slow) var(--ease-out);
     isolation: isolate;
 }
 
@@ -362,51 +517,71 @@
 .fs-bg {
     position: absolute;
     inset: 0;
-    background-color: var(--bg0);
-    transition: background 1s ease;
+    background: var(--bg0);
+    transition: background var(--dur-slow) var(--ease-out);
 }
 
-.fs-bg.focus  { background: var(--bg0) linear-gradient(160deg, rgba(var(--acr), .12) 0%, transparent 50%); }
-.fs-bg.break  { background: var(--bg0) linear-gradient(160deg, rgba(34, 197, 94, .10) 0%, transparent 50%); }
+.fs-bg.focus {
+    background: var(--bg0);
+}
+
+.fs-bg.break {
+    background: linear-gradient(180deg, rgba(var(--okr), 0.05) 0%, var(--bg0) 45%);
+}
 
 .fs-close-btn {
     position: absolute;
     top: max(20px, env(safe-area-inset-top));
-    right: 20px;
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    background: var(--glass);
+    right: max(20px, env(safe-area-inset-right));
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-pill);
+    background: transparent;
     border: 1px solid var(--bd);
-    color: var(--tx2);
+    color: var(--tx3);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 1;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity .15s;
+    transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 
-.fs-close-btn:active { opacity: .7; }
+.fs-close-btn:hover {
+    color: var(--tx1);
+    border-color: var(--bdh);
+    background: var(--bg2);
+}
+
+.fs-close-btn:focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+}
 
 .fs-time {
     position: relative;
     z-index: 1;
     font-family: var(--font-serif);
-    font-size: clamp(5rem, 20vw, 8rem);
+    font-size: clamp(5rem, 22vw, 10.5rem);
     font-weight: 400;
     color: var(--tx1);
-    letter-spacing: -.02em;
-    text-shadow: 0 0 60px rgba(var(--acr), .3);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    text-shadow: none;
+    user-select: none;
 }
 
 .fs-label {
     position: relative;
     z-index: 1;
-    font-size: .85rem;
-    color: var(--ac);
-    font-weight: 700;
-    letter-spacing: .1em;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--tx3);
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
@@ -414,44 +589,23 @@
     position: relative;
     z-index: 1;
     display: flex;
-    gap: 16px;
+    gap: var(--sp-4);
     align-items: center;
+    margin-top: var(--sp-2);
 }
 
-/* ── Focus Mode entry button — compact pill, fits within screen ── */
-.pomo-focus-mode-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 7px 18px;
-    border-radius: 22px;
-    background: rgba(var(--acr), .10);
-    border: 1.5px solid rgba(var(--acr), .28);
-    color: var(--ac);
-    font-family: var(--font-sans);
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .04em;
-    cursor: pointer;
-    flex-shrink: 0;
-    -webkit-tap-highlight-color: transparent;
-    transition: background .2s, border-color .2s, transform .15s, box-shadow .2s;
-    white-space: nowrap;
-}
-
-.pomo-focus-mode-btn svg {
-    flex-shrink: 0;
-    stroke: currentColor;
-}
-
-.pomo-focus-mode-btn:active {
-    transform: scale(.95);
-    background: rgba(var(--acr), .2);
-}
-
-.pomo-focus-mode-btn:hover {
-    background: rgba(var(--acr), .16);
-    border-color: rgba(var(--acr), .5);
-    box-shadow: 0 0 14px rgba(var(--acr), .2);
+@media (hover: hover) {
+    .fullscreen-pomo::after {
+        content: 'Press F or Esc to exit';
+        position: absolute;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--tx4);
+        letter-spacing: 0.04em;
+        pointer-events: none;
+        z-index: 1;
+    }
 }

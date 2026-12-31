@@ -1,80 +1,150 @@
 /* ═══════════════════════════════════════════════════════════
-   FOCUSSIUM 3.0 — POMODORO MODULE
-   Timer engine with ambient sound, notifications, fullscreen
+   FOCUSSIUM — FOCUS TIMER MODULE
+   Drift-compensated timer, hairline ring, Zen fullscreen,
+   ambient audio tray, and F-key shortcut
 ═══════════════════════════════════════════════════════════ */
 
 const Pomo = {
     liveInsights: [
-        'Settle in. The hardest part is starting.',
-        'Mute the noise. Find your flow.',
-        'Your future self will thank you for this block of time.',
-        'Breathe. One task at a time.',
-        'Deep work is a superpower. You\'re building it now.',
-        'Distractions are cheap. Focus is expensive.',
-        'You are exactly where you need to be.',
-        'Let go of perfection. Just make progress.',
-        'Momentum builds silently. Keep pushing.',
-        'Protect this time. The world can wait.'
+        'One thing at a time.',
+        'Begin before you feel ready.',
+        'Stillness sharpens the work.',
+        'Stay with the problem a minute longer.',
+        'Silence is where progress settles.',
+        'Depth over speed.',
+        'Leave distractions outside the frame.',
+        'Small finished blocks outlast grand plans.',
+        'Work steadily; stop cleanly.',
+        'Guard this hour.'
     ],
     currentInsightIndex: 0,
-    insightInterval: null,
+    _shortcutsBound: false,
+    _insightTimer: null,
+    _baseTitle: '',
 
     init() {
-        State.pomo.left  = State.data.settings.focusDur * 60;
-        State.pomo.total = State.pomo.left;
-        State.pomo.mode  = 'focus';
+        if (!this._baseTitle) this._baseTitle = document.title || 'Focussium';
+
+        const settings = State.data?.settings || {};
+        const focusDur = Number(settings.focusDur) || 25;
+
+        State.pomo.mode = State.pomo.mode || 'focus';
+        const durations = {
+            focus: focusDur,
+            break: Number(settings.breakDur) || 5,
+            long:  Number(settings.longDur)  || 15
+        };
+
+        if (!State.pomo.running) {
+            const dur = durations[State.pomo.mode] || focusDur;
+            State.pomo.left  = dur * 60;
+            State.pomo.total = State.pomo.left;
+        }
+
+        document.querySelectorAll('.pomo-mode-tab').forEach(tab => {
+            const active = tab.dataset.mode === State.pomo.mode;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
         this.updateDisplay();
         this.renderDots();
-        this.updatePlayButton(false);
+        this.updatePlayButton(Boolean(State.pomo.running));
+        this.updateRunningState(Boolean(State.pomo.running));
         this.cycleInsight(true);
         this.initAmbientUI();
+        this.bindShortcuts();
+    },
+
+    bindShortcuts() {
+        if (this._shortcutsBound) return;
+        this._shortcutsBound = true;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const target = e.target;
+            const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+
+            if (e.key === 'f' || e.key === 'F') {
+                const fsPomo = document.getElementById('fullscreenPomo');
+                const isOpen = fsPomo?.classList.contains('on');
+                const onFocusPage = State.currentPage === 'focus';
+                const cmdOpen = document.getElementById('cmdGlass')?.classList.contains('show');
+                const modalOpen = Boolean(document.querySelector('.modal.on'));
+                if (cmdOpen || modalOpen) return;
+
+                if (isOpen) {
+                    e.preventDefault();
+                    this.exitFullscreen();
+                } else if (onFocusPage) {
+                    e.preventDefault();
+                    this.enterFullscreen();
+                }
+            }
+        });
     },
 
     initAmbientUI() {
         const icon = document.getElementById('ambientVolIcon');
-        if (icon) icon.innerHTML = Icons.volume(12);
+        if (icon && typeof Icons !== 'undefined' && Icons.volume) {
+            icon.innerHTML = Icons.volume(14);
+        }
 
         if (!State.data.settings) State.data.settings = {};
         const sound = State.data.settings.ambientSound || 'none';
         const vol   = State.data.settings.ambientVol !== undefined ? State.data.settings.ambientVol : 40;
 
         document.querySelectorAll('.ambient-icon-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.sound === sound);
+            const active = btn.dataset.sound === sound;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
         const slider = document.getElementById('ambientVolumeSlider');
         if (slider) {
             slider.value = vol;
             slider.style.setProperty('--val', vol + '%');
+            slider.setAttribute('aria-label', 'Ambient volume');
+            slider.setAttribute('aria-valuenow', String(vol));
         }
     },
 
     setAmbient(type) {
         if (!State.data.settings) State.data.settings = {};
         State.data.settings.ambientSound = type;
-        Storage.save();
+        if (typeof Storage !== 'undefined') Storage.save();
 
         document.querySelectorAll('.ambient-icon-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.sound === type);
+            const active = btn.dataset.sound === type;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
-        if (type !== 'none') {
-            const vol = State.data.settings.ambientVol !== undefined ? State.data.settings.ambientVol : 40;
-            Sound.startAmbient(type, vol / 100);
-        } else {
-            Sound.stopAmbient();
+        if (typeof Sound !== 'undefined') {
+            if (type !== 'none') {
+                const vol = State.data.settings.ambientVol !== undefined ? State.data.settings.ambientVol : 40;
+                Sound.startAmbient(type, vol / 100);
+            } else {
+                Sound.stopAmbient();
+            }
+            Sound.click();
         }
-        Sound.click();
     },
 
     setAmbientVolume(val) {
+        const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
         if (!State.data.settings) State.data.settings = {};
-        State.data.settings.ambientVol = parseInt(val);
-        Storage.save();
-        Sound.setAmbientVolume(parseInt(val) / 100);
+        State.data.settings.ambientVol = num;
+        if (typeof Storage !== 'undefined') Storage.save();
+        if (typeof Sound !== 'undefined') Sound.setAmbientVolume(num / 100);
 
         const slider = document.getElementById('ambientVolumeSlider');
-        if (slider) slider.style.setProperty('--val', val + '%');
+        if (slider) {
+            slider.style.setProperty('--val', num + '%');
+            slider.setAttribute('aria-valuenow', String(num));
+        }
     },
 
     setMode(mode) {
@@ -82,58 +152,70 @@ const Pomo = {
 
         State.pomo.mode = mode;
         document.querySelectorAll('.pomo-mode-tab').forEach(tab => {
-            tab.classList.toggle('active', tab.dataset.mode === mode);
+            const active = tab.dataset.mode === mode;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
+        const settings = State.data?.settings || {};
         const durations = {
-            focus: State.data.settings.focusDur,
-            break: State.data.settings.breakDur,
-            long:  State.data.settings.longDur
+            focus: Number(settings.focusDur) || 25,
+            break: Number(settings.breakDur) || 5,
+            long:  Number(settings.longDur)  || 15
         };
 
-        State.pomo.left  = durations[mode] * 60;
+        const dur = durations[mode] || durations.focus;
+        State.pomo.left  = dur * 60;
         State.pomo.total = State.pomo.left;
         this.updateDisplay();
-        Sound.click();
+        this.renderDots();
+        if (typeof Sound !== 'undefined') Sound.click();
         this.cycleInsight(true);
     },
 
     cycleInsight(force = false) {
-        if (State.pomo.mode !== 'focus') {
-            document.getElementById('pomoLiveInsight')?.classList.remove('show');
-            return;
-        }
-
         const el = document.getElementById('pomoLiveInsight');
         if (!el) return;
 
+        if (this._insightTimer) {
+            clearTimeout(this._insightTimer);
+            this._insightTimer = null;
+        }
+
+        if (State.pomo.mode !== 'focus') {
+            el.classList.remove('show');
+            return;
+        }
+
         if (force) {
             this.currentInsightIndex = Math.floor(Math.random() * this.liveInsights.length);
-            el.textContent = `"${this.liveInsights[this.currentInsightIndex]}"`;
-            setTimeout(() => el.classList.add('show'), 100);
+            el.textContent = this.liveInsights[this.currentInsightIndex];
+            requestAnimationFrame(() => el.classList.add('show'));
             return;
         }
 
         el.classList.remove('show');
-        setTimeout(() => {
+        this._insightTimer = setTimeout(() => {
             let nextIndex;
             do {
                 nextIndex = Math.floor(Math.random() * this.liveInsights.length);
             } while (nextIndex === this.currentInsightIndex && this.liveInsights.length > 1);
 
             this.currentInsightIndex = nextIndex;
-            el.textContent = `"${this.liveInsights[this.currentInsightIndex]}"`;
+            el.textContent = this.liveInsights[this.currentInsightIndex];
             requestAnimationFrame(() => el.classList.add('show'));
-        }, 600);
+        }, 320);
     },
 
     toggle() {
         if (State.pomo.running) {
             clearInterval(State.pomo.interval);
+            State.pomo.interval = null;
             State.pomo.running = false;
             this.updatePlayButton(false);
             this.updateRunningState(false);
-            Sound.stopAmbient();
+            this.updateDocTitle(false);
+            if (typeof Sound !== 'undefined') Sound.stopAmbient();
         } else {
             if (State.pomo.left <= 0) this.setMode(State.pomo.mode);
 
@@ -142,102 +224,148 @@ const Pomo = {
             State.pomo.startLeft = State.pomo.left;
             this.updatePlayButton(true);
             this.updateRunningState(true);
-            Sound.timerStart();
+            this.updateDocTitle(true);
+            if (typeof Sound !== 'undefined') Sound.timerStart();
             this.requestNotificationPermission();
 
-            // Auto start ambient noise
-            const sound = State.data.settings?.ambientSound || 'none';
-            const vol   = State.data.settings?.ambientVol !== undefined ? State.data.settings.ambientVol : 40;
-            Sound.startAmbient(sound, vol / 100);
+            const sound = State.data?.settings?.ambientSound || 'none';
+            const vol   = State.data?.settings?.ambientVol !== undefined ? State.data.settings.ambientVol : 40;
+            if (typeof Sound !== 'undefined' && sound !== 'none') {
+                Sound.startAmbient(sound, vol / 100);
+            }
 
             this.cycleInsight(true);
 
+            let lastMinuteMark = Math.floor(State.pomo.left / 60);
             State.pomo.interval = setInterval(() => {
-                // Timestamp-based: immune to CPU throttle, tab sleep, system sleep
+                // Drift-compensated timestamp delta: immune to CPU throttle and tab/system sleep
                 const elapsed = Math.floor((Date.now() - State.pomo.startTime) / 1000);
                 State.pomo.left = Math.max(0, State.pomo.startLeft - elapsed);
                 this.updateDisplay();
+                this.updateDocTitle(true);
 
-                if (State.pomo.mode === 'focus' && State.pomo.left % 60 === 0 && State.pomo.left > 0) {
-                    this.cycleInsight();
+                const curMinute = Math.floor(State.pomo.left / 60);
+                if (State.pomo.mode === 'focus' && curMinute < lastMinuteMark && State.pomo.left > 0) {
+                    lastMinuteMark = curMinute;
+                    if (curMinute % 5 === 0) this.cycleInsight();
                 }
 
                 if (State.pomo.left <= 0) {
                     clearInterval(State.pomo.interval);
+                    State.pomo.interval = null;
                     State.pomo.running = false;
                     this.updatePlayButton(false);
                     this.updateRunningState(false);
-                    Sound.stopAmbient();
+                    this.updateDocTitle(false);
+                    if (typeof Sound !== 'undefined') Sound.stopAmbient();
                     this.done();
                 }
-            }, 500);
+            }, 250);
         }
     },
 
+    updateDocTitle(running) {
+        if (!this._baseTitle) this._baseTitle = document.title || 'Focussium';
+        if (!running) {
+            document.title = this._baseTitle;
+            return;
+        }
+        const mm = String(Math.floor(State.pomo.left / 60)).padStart(2, '0');
+        const ss = String(State.pomo.left % 60).padStart(2, '0');
+        const label = State.pomo.mode === 'focus' ? 'Focus' : (State.pomo.mode === 'break' ? 'Break' : 'Long Break');
+        document.title = `${mm}:${ss} · ${label}`;
+    },
+
     updatePlayButton(playing) {
-        const html = playing ? Icons.pause(26) : Icons.play(26);
+        const iconHtml = typeof Icons !== 'undefined'
+            ? (playing ? Icons.pause(22) : Icons.play(22))
+            : (playing ? 'II' : '&#9654;');
+        const label = playing ? 'Pause timer' : 'Start timer';
         const main = document.getElementById('pomoPlayBtn');
         const fs   = document.getElementById('fsPlayBtn');
-        if (main) { main.innerHTML = html; main.classList.toggle('playing', playing); }
-        if (fs)   { fs.innerHTML   = html; fs.classList.toggle('playing', playing); }
+        if (main) {
+            main.innerHTML = iconHtml;
+            main.classList.toggle('playing', playing);
+            main.setAttribute('aria-label', label);
+            main.setAttribute('title', label);
+        }
+        if (fs) {
+            fs.innerHTML = iconHtml;
+            fs.classList.toggle('playing', playing);
+            fs.setAttribute('aria-label', label);
+            fs.setAttribute('title', label);
+        }
     },
 
     updateRunningState(running) {
         const timer = document.getElementById('pomoTimer');
+        const ring  = document.getElementById('pomoRingCircle');
         if (timer) timer.classList.toggle('running', running);
+        if (ring)  ring.classList.toggle('running', running);
     },
 
     reset() {
         clearInterval(State.pomo.interval);
+        State.pomo.interval = null;
         State.pomo.running = false;
         this.updatePlayButton(false);
         this.updateRunningState(false);
+        this.updateDocTitle(false);
         this.setMode(State.pomo.mode);
-        Sound.stopAmbient();
-        Sound.click();
+        if (typeof Sound !== 'undefined') {
+            Sound.stopAmbient();
+            Sound.click();
+        }
     },
 
     skip() {
         clearInterval(State.pomo.interval);
+        State.pomo.interval = null;
         State.pomo.running = false;
         this.updatePlayButton(false);
         this.updateRunningState(false);
-        Sound.stopAmbient();
+        this.updateDocTitle(false);
+        if (typeof Sound !== 'undefined') Sound.stopAmbient();
         this.done();
     },
 
     done() {
-        Sound.timerDone();
+        if (typeof Sound !== 'undefined') Sound.timerDone();
         this.sendNotification();
+
+        const settings = State.data?.settings || {};
+        const focusDur = Number(settings.focusDur) || 25;
+        const sessions = Number(settings.sessions) || 4;
 
         if (State.pomo.mode === 'focus') {
             State.pomo.count++;
+            if (!Array.isArray(State.data.pomo)) State.data.pomo = [];
             State.data.pomo.push({
                 date: Utils.today(),
-                dur:  State.data.settings.focusDur,
+                dur:  focusDur,
                 ts:   Date.now()
             });
-            State.data.totalFocusMinutes = (State.data.totalFocusMinutes || 0) + State.data.settings.focusDur;
+            State.data.totalFocusMinutes = (State.data.totalFocusMinutes || 0) + focusDur;
 
-            Storage.save();
+            if (typeof Storage !== 'undefined') Storage.save();
             this.renderDots();
-            Level.update();
-            Toast.show('Focus session complete!');
+            if (typeof Level !== 'undefined') Level.update();
+            if (typeof Toast !== 'undefined') Toast.show(`Focus block complete (${focusDur}m)`);
 
-            if (State.pomo.count >= State.data.settings.sessions) {
+            if (State.pomo.count >= sessions) {
                 State.pomo.count = 0;
                 this.setMode('long');
             } else {
                 this.setMode('break');
-                Sound.breakStart();
+                if (typeof Sound !== 'undefined') Sound.breakStart();
             }
         } else {
-            Toast.show('Focus session started');
+            if (typeof Toast !== 'undefined') Toast.show('Break complete — ready for focus');
             this.setMode('focus');
         }
 
-        Home.render();
-        if (State.currentPage === 'report') Report.render();
+        if (typeof Home !== 'undefined') Home.render();
+        if (State.currentPage === 'report' && typeof Report !== 'undefined') Report.render();
     },
 
     updateDisplay() {
@@ -250,18 +378,20 @@ const Pomo = {
         if (pomoTime) pomoTime.textContent = time;
         if (fsTime)   fsTime.textContent   = time;
 
-        const labels = { focus: 'Focus Time', break: 'Short Break', long: 'Long Break' };
+        const labels = { focus: 'Focus', break: 'Short Break', long: 'Long Break' };
+        const textLabel = labels[State.pomo.mode] || 'Focus';
         const modeLabel = document.getElementById('pomoModeLabel');
         const fsLabel   = document.getElementById('fsLabel');
-        if (modeLabel) modeLabel.textContent = labels[State.pomo.mode];
-        if (fsLabel)   fsLabel.textContent   = labels[State.pomo.mode];
+        if (modeLabel) modeLabel.textContent = textLabel;
+        if (fsLabel)   fsLabel.textContent   = textLabel;
 
         const ring = document.getElementById('pomoRingCircle');
         if (ring) {
-            const r    = 130;
-            const circ = 2 * Math.PI * r;
-            ring.style.strokeDasharray  = circ;
-            ring.style.strokeDashoffset = State.pomo.total > 0 ? circ * (State.pomo.left / State.pomo.total) : 0;
+            const r        = 130;
+            const circ     = 2 * Math.PI * r;
+            const progress = State.pomo.total > 0 ? Math.max(0, Math.min(1, State.pomo.left / State.pomo.total)) : 1;
+            ring.style.strokeDasharray  = String(circ);
+            ring.style.strokeDashoffset = String(circ * (1 - progress));
         }
 
         const fsBg = document.getElementById('fsBg');
@@ -271,28 +401,39 @@ const Pomo = {
     renderDots() {
         const container = document.getElementById('pomoSessionDots');
         if (!container) return;
+        const sessions = Number(State.data?.settings?.sessions) || 4;
         let html = '';
-        for (let i = 0; i < State.data.settings.sessions; i++) {
+        for (let i = 0; i < sessions; i++) {
             const isFilled  = i < State.pomo.count;
             const isCurrent = i === State.pomo.count && State.pomo.mode === 'focus';
-            html += `<div class="session-dot ${isFilled ? 'done' : ''} ${isCurrent ? 'active' : ''}"></div>`;
+            html += `<div class="session-dot ${isFilled ? 'done' : ''} ${isCurrent ? 'active' : ''}" aria-hidden="true"></div>`;
         }
         container.innerHTML = html;
+        container.setAttribute('aria-label', `Session ${Math.min(State.pomo.count + 1, sessions)} of ${sessions}`);
     },
 
     enterFullscreen() {
-        document.getElementById('fullscreenPomo')?.classList.add('on');
-        Sound.click();
+        const fs = document.getElementById('fullscreenPomo');
+        if (!fs) return;
+        fs.classList.add('on');
+        fs.setAttribute('aria-hidden', 'false');
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
+        if (typeof Sound !== 'undefined') Sound.click();
     },
 
     exitFullscreen() {
-        document.getElementById('fullscreenPomo')?.classList.remove('on');
-        Sound.click();
+        const fs = document.getElementById('fullscreenPomo');
+        if (!fs) return;
+        fs.classList.remove('on');
+        fs.setAttribute('aria-hidden', 'true');
+        if (typeof Sound !== 'undefined') Sound.click();
     },
 
     requestNotificationPermission() {
         if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
+            try { Notification.requestPermission().catch(() => {}); } catch (e) {}
         }
     },
 
@@ -300,14 +441,15 @@ const Pomo = {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
         try {
             const labels = {
-                focus: 'Focus session complete!',
-                break: 'Break is over!',
-                long:  'Long break done!'
+                focus: 'Focus session complete',
+                break: 'Break complete',
+                long:  'Long break complete'
             };
+            const focusDur = Number(State.data?.settings?.focusDur) || 25;
             const body = State.pomo.mode === 'focus'
-                ? `Great work! You completed ${State.data.settings.focusDur} minutes of deep focus.`
-                : 'Time to get back to work!';
-            new Notification(labels[State.pomo.mode] || 'Timer done!', {
+                ? `Completed ${focusDur} minutes of focused work.`
+                : 'Ready to begin the next session.';
+            new Notification(labels[State.pomo.mode] || 'Timer complete', {
                 body,
                 icon: 'icon-192.png',
                 badge: 'icon-192.png',
@@ -315,7 +457,7 @@ const Pomo = {
                 silent: false
             });
         } catch (e) {
-            handleError('Notification failed', e);
+            if (typeof handleError === 'function') handleError('Notification failed', e);
         }
     }
 };
